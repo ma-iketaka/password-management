@@ -16,7 +16,7 @@
 <style>
 @font-face{font-family:"BIZ UDPGothic";font-weight:400;font-display:swap;src:url(fonts/BIZUDPGothic-Regular.woff2) format("woff2")}
 @font-face{font-family:"BIZ UDPGothic";font-weight:700;font-display:swap;src:url(fonts/BIZUDPGothic-Bold.woff2) format("woff2")}
-:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#fbe9e4);--sub:light-dark(#5f4c47,#c9b0a8);--line:light-dark(#e3b9ae,#46362f);--teal:light-dark(#0d7680,#0a5660);--claret:light-dark(#990f3d,#ff8fab);--field:light-dark(#fff6f3,#2a201c);--btn:light-dark(#990f3d,#c42b5c)}
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#fbe9e4);--sub:light-dark(#5f4c47,#c9b0a8);--line:light-dark(#e3b9ae,#46362f);--teal:light-dark(#0d7680,#0a5660);--claret:light-dark(#990f3d,#ff8fab);--field:light-dark(#fff6f3,#2a201c);--btn:light-dark(#990f3d,#c42b5c);--gone:light-dark(#756a66,#9c8d87)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html:has(dialog[open]){overflow:hidden}
@@ -80,6 +80,9 @@ body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view 
 /* 一覧の行。右のボタンでログインページを開く */
 #list li{display:flex;align-items:center;border-inline-start:5px solid var(--k);border-bottom:1px solid var(--line)}#list .row{flex:1;border:0}
 .go{flex:none;display:grid;place-items:center;min-width:52px;min-height:44px;margin-inline-start:4px;color:var(--claret);font-size:13px;font-weight:700;text-underline-offset:3px}
+/* 退会したもの。灰色にして取り消し線を引く */
+.off{--k:var(--gone)!important}.off :is(.row,.row small,.go),#vt.off{color:var(--gone)}.off :is(.row b,.row small),#vt.off{text-decoration:line-through}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}input::-webkit-date-and-time-value{text-align:start}
 </style></head><body>
 <header><h1>アカウント台帳</h1></header>
 <main>
@@ -104,6 +107,7 @@ body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view 
 <label for="tfa">2段階認証・パスキー</label><select id="tfa"></select>
 <label for="hint">パスワードの場所・ヒント <small>(任意。パスワードそのものは書かない)</small></label><input id="hint" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="chips" id="hs" role="group" aria-label="場所の候補"></div>
 <label for="url">ログインページ <small>(任意)</small></label><input id="url" type="url" inputmode="url" maxlength="2000" autocomplete="off" autocapitalize="off" placeholder="https://">
+<div class="two"><div><label for="since">登録日 <small>(任意)</small></label><input id="since" type="date"></div><div><label for="left">退会日 <small>(退会したら)</small></label><input id="left" type="date"></div></div>
 <label for="memo">メモ <small>(任意)</small></label><textarea id="memo" maxlength="500"></textarea>
 <p class="err" id="err" role="alert" hidden></p>
 <div class="act"><button class="btn" type="button" id="cancel">やめる</button><button class="btn main">保存する</button></div>
@@ -137,6 +141,11 @@ const chip=(t,on,f)=>{const b=el('button','',t);b.type='button';if(on!==null)b.s
 const open=(d,h)=>{$(d).showModal();$(d).scrollTop=0;$(h).focus()};
 // リンクは http / https だけ通す。使えない形は null
 const link=t=>{t=t.trim();if(!t)return'';try{const u=new URL(/^[a-z][a-z\d+.-]*:/i.test(t)?t:'https://'+t);return/^https?:$/.test(u.protocol)&&u.hostname.includes('.')?u.href:null}catch{return null}};
+// 日付は 2026-01-31 の形で、実際にある日だけ通す
+const day=t=>typeof t==='string'&&/^\d{4}-\d\d-\d\d$/.test(t)&&!isNaN(Date.parse(t))&&new Date(t).toISOString().startsWith(t)?t:'';
+const jday=t=>t.replace(/-/g,'/');
+// 退会日が来ていれば退会済み。先の日付なら、その日までは使用中のまま
+const off=x=>!!x.left&&x.left<=iso(new Date);
 const tname=k=>TFA.find(t=>t[0]===k)[1];
 
 // ---- 保存 ----
@@ -144,7 +153,7 @@ const tname=k=>TFA.find(t=>t[0]===k)[1];
 const clean=x=>{if(!x||typeof x!=='object')return null;const o={id:/^[\w-]{1,60}$/.test(x.id)?x.id:id()};
   for(const k in LIM)o[k]=typeof x[k]==='string'?x[k].trim().slice(0,LIM[k]):'';
   if(!o.name)return null;
-  o.cat=CATS.includes(x.cat)?x.cat:'その他';o.tfa=TFA.some(t=>t[0]===x.tfa)?x.tfa:'';o.url=typeof x.url==='string'?link(x.url)||'':'';return o};
+  o.cat=CATS.includes(x.cat)?x.cat:'その他';o.tfa=TFA.some(t=>t[0]===x.tfa)?x.tfa:'';o.url=typeof x.url==='string'?link(x.url)||'':'';o.since=day(x.since);o.left=day(x.left);return o};
 const read=()=>{const t=store.getItem(KEY);if(!t)return[];const v=JSON.parse(t).items.map(clean);if(v.includes(null))throw Error('data');return v};
 // 別の画面で変えた分を消さないよう、書く直前に読み直す
 const now=()=>store?read():items;
@@ -166,17 +175,18 @@ const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.f
 const draw=()=>{
   document.body.classList.toggle('view',!em&&!!items.length);$('mode').textContent=em?'完了':'編集';$('mode').setAttribute('aria-pressed',em);$('how').hidden=!em;
   $('has').hidden=!items.length;$('empty').hidden=!!items.length;
-  const no=items.filter(x=>x.tfa==='none').length,F=[['','すべて',items.length]];
+  const weak=x=>x.tfa==='none'&&!off(x),no=items.filter(weak).length,gone=items.filter(off).length,F=[['','すべて',items.length]];
   if(no)F.push(['!','2段階認証なし',no]);
   for(const c of CATS){const n=items.filter(x=>x.cat===c).length;if(n)F.push([c,c,n])}
+  if(gone)F.push(['x','退会済み',gone]);
   if(!F.some(f=>f[0]===filt))filt='';
   const sx=$('flt').scrollLeft;
   $('flt').replaceChildren(...F.map(([k,t,n],i)=>{const b=chip(t+' '+n,k===filt,()=>{filt=k;draw();$('flt').children[i]?.focus()});if(CATS.includes(k))b.prepend(tint(el('i'),k));return b}));$('flt').scrollLeft=sx;
   const w=norm($('q').value).split(/\s+/).filter(Boolean);
-  const hit=items.filter(x=>(!filt||(filt==='!'?x.tfa==='none':x.cat===filt))&&w.every(q=>norm([x.name,x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
-  $('list').replaceChildren(...CATS.flatMap(c=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>a.name.localeCompare(b.name,'ja'));if(!g.length)return[];
-    const ul=el('ul');for(const x of g){const li=tint(el('li'),c),b=el('button','row'),s=el('span');s.append(el('b','',x.name));const who=x.uid||x.mail;if(who)s.append(el('small','',who));b.append(s);
-      if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>em?form(x):view(x);li.append(b);
+  const hit=items.filter(x=>(!filt||(filt==='!'?weak(x):filt==='x'?off(x):x.cat===filt))&&w.every(q=>norm([x.name,x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
+  $('list').replaceChildren(...CATS.flatMap(c=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||a.name.localeCompare(b.name,'ja'));if(!g.length)return[];
+    const ul=el('ul');for(const x of g){const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));s.append(el('b','',x.name));const who=x.uid||x.mail;if(who)s.append(el('small','',who));b.append(s);
+      if(off(x))b.append(el('span','tag','退会済み'));else if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>em?form(x):view(x);li.append(b);
       if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}ul.append(li)}
     const h=tint(el('h2','grp'),c);h.append(el('span','',c));return[h,ul]}));
   $('none').hidden=!!hit.length};
@@ -186,8 +196,8 @@ $('mode').onclick=()=>{em=!em;draw()};
 
 // ---- 見る ----
 const copy=async(t,n)=>{try{await navigator.clipboard.writeText(t);toast(n+'をコピーしました')}catch{toast('コピーできませんでした。長押しで選んでください')}};
-const view=x=>{$('vt').textContent=x.name;tint($('vt'),x.cat);
-  const L=[['カテゴリ',x.cat],['ログインID',x.uid,1],['登録メール',x.mail,1],['2段階認証・パスキー',tname(x.tfa)],['パスワードの場所・ヒント',x.hint],['ログインページ',x.url,2],['メモ',x.memo]];
+const view=x=>{$('vt').textContent=x.name;tint($('vt'),x.cat);$('vt').classList.toggle('off',off(x));
+  const L=[['カテゴリ',x.cat],['ログインID',x.uid,1],['登録メール',x.mail,1],['2段階認証・パスキー',tname(x.tfa)],['パスワードの場所・ヒント',x.hint],['ログインページ',x.url,2],['登録日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]];
   $('vl').replaceChildren(...L.filter(l=>l[1]).map(([n,v,k])=>{const d=el('div'),w=el('dd');w.append(n==='カテゴリ'?tint(el('span','kc',v),v):v);d.append(el('dt','',n),w);
     if(k===1){const b=el('button','btn sm','コピー');b.setAttribute('aria-label',n+'をコピー');b.onclick=()=>copy(v,n);d.append(b)}
     if(k===2){const a=el('a','btn sm','開く');a.href=v;a.target='_blank';a.rel='noopener noreferrer';d.append(a)}return d}));
@@ -196,7 +206,7 @@ $('vcl').onclick=()=>$('vdlg').close();
 
 // ---- 追加・編集 ----
 $('cat').append(...CATS.map(c=>new Option(c,c)));$('tfa').append(...TFA.map(t=>new Option(t[1],t[0])));
-const FIELDS=['name','cat','uid','mail','tfa','hint','url','memo'];
+const FIELDS=['name','cat','uid','mail','tfa','hint','url','since','left','memo'];
 const fail=(t,e)=>{$('err').textContent=t;$('err').hidden=!t;e?.focus()};
 const form=x=>{edit=x?.id||null;fail('');$('dt').textContent=x?'アカウントを編集':'アカウントを追加';
   for(const k of FIELDS)$(k).value=x?x[k]:k==='cat'?(CATS.includes(filt)?filt:CATS[0]):'';
@@ -209,6 +219,8 @@ $('add').onclick=()=>form();$('cancel').onclick=()=>$('dlg').close();
 $('f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(FIELDS.map(k=>[k,$(k).value]));
   if(!v.name.trim())return fail('サービス名を入れてください。',$('name'));
   if(link(v.url)===null)return fail('ログインページは https:// で始まる形で入れてください。',$('url'));
+  for(const k of['since','left'])if($(k).validity.badInput||v[k]&&!day(v[k]))return fail('日付を正しく入れてください。',$(k));
+  if(v.since&&v.left&&v.left<v.since)return fail('退会日は、登録日より後の日付にしてください。',$('left'));
   try{const o=clean({...v,id:edit||id()}),n=now();write(n.some(x=>x.id===o.id)?n.map(x=>x.id===o.id?o:x):[...n,o])}catch{return fail('この端末に保存できませんでした。')}
   $('dlg').close();toast('保存しました')};
 $('del').onclick=()=>{try{const o=now(),x=o.find(i=>i.id===edit);write(o.filter(i=>i.id!==edit));$('dlg').close();toast((x?'「'+x.name+'」':'')+'を削除しました',o)}catch{fail('削除できませんでした。')}};
@@ -247,7 +259,7 @@ $('iadd').onclick=()=>take(false);$('irep').onclick=()=>take(true);
 
 // ---- はじめ ----
 addEventListener('storage',e=>{if(e.key===KEY||e.key===null)load();if(e.key===LK||e.key===null)last()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)ask()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(ready)draw();ask()}});
 $('inst').hidden=!phone||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 load();last();ask();
 navigator.storage?.persist?.().catch(()=>{});
