@@ -80,6 +80,10 @@ body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view 
 /* 一覧の行。右のボタンでログインページを開く */
 #list li{display:flex;align-items:center;border-inline-start:5px solid var(--k);border-bottom:1px solid var(--line)}#list .row{flex:1;border:0}
 .go{flex:none;display:grid;place-items:center;min-width:52px;min-height:44px;margin-inline-start:4px;color:var(--claret);font-size:13px;font-weight:700;text-underline-offset:3px}
+/* 検索としぼりこみは、一覧を動かしても上に残す。時刻や電池の表示の後ろは見出しと同じ色でふさぐ */
+#has{display:contents}#bar{position:sticky;z-index:1;top:env(safe-area-inset-top,0px);margin:-6px -16px 0;padding:6px 16px 4px;background:var(--bg)}
+body::before{content:"";position:fixed;z-index:1;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#7a0f34}
+html{scroll-padding-top:calc(110px + env(safe-area-inset-top,0px))}
 /* 退会したもの。灰色にして取り消し線を引く */
 .off{--k:var(--gone)!important}.off :is(.row,.row small,.go),#vt.off{color:var(--gone)}.off :is(.row b,.row small),#vt.off{text-decoration:line-through}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}input::-webkit-date-and-time-value{text-align:start}
@@ -89,8 +93,9 @@ body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view 
 <p class="box" id="msg" role="status" hidden></p>
 <section class="box" id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
 <section id="has" hidden>
-<div class="top"><input id="q" type="search" aria-label="探す" placeholder="名前・ID・メールで探す" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" id="mode" aria-pressed="false">編集</button></div><p id="how" hidden>編集モードです。押すと編集できます。</p>
-<div class="chips" id="flt" role="group" aria-label="しぼりこみ"></div>
+<div id="bar"><div class="top"><input id="q" type="search" aria-label="探す" placeholder="名前・ID・メールで探す" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" id="mode" aria-pressed="false">編集</button></div>
+<div class="chips" id="flt" role="group" aria-label="しぼりこみ"></div></div>
+<p id="how" hidden>編集モードです。押すと編集できます。</p>
 <div id="list"></div><p id="none" role="status" hidden>あてはまる登録はありません。</p></section>
 <section id="empty" hidden><h2>まだ登録がありません</h2><p>どのサービスに、どのIDやメールで登録したかを残せます。</p><p class="err">パスワードや暗証番号は書かないでください。</p></section>
 <section id="bk"><div class="hd"><h2>バックアップ</h2><button class="btn sm" id="exp">書き出す</button><button class="btn sm" id="imp">読み込む</button></div><p>登録した内容はこの端末の中だけにあります。アイコンを消すと登録も消えます。書き出したファイルは暗号化されないので、人に見られない場所に保存してください。</p><p id="last"></p></section>
@@ -181,7 +186,7 @@ const draw=()=>{
   if(gone)F.push(['x','退会済み',gone]);
   if(!F.some(f=>f[0]===filt))filt='';
   const sx=$('flt').scrollLeft;
-  $('flt').replaceChildren(...F.map(([k,t,n],i)=>{const b=chip(t+' '+n,k===filt,()=>{filt=k;draw();$('flt').children[i]?.focus()});if(CATS.includes(k))b.prepend(tint(el('i'),k));return b}));$('flt').scrollLeft=sx;
+  $('flt').replaceChildren(...F.map(([k,t,n],i)=>{const b=chip(t+' '+n,k===filt,()=>{filt=k;draw();head();$('flt').children[i]?.focus()});if(CATS.includes(k))b.prepend(tint(el('i'),k));return b}));$('flt').scrollLeft=sx;
   const w=norm($('q').value).split(/\s+/).filter(Boolean);
   const hit=items.filter(x=>(!filt||(filt==='!'?weak(x):filt==='x'?off(x):x.cat===filt))&&w.every(q=>norm([x.name,x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
   $('list').replaceChildren(...CATS.flatMap(c=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||a.name.localeCompare(b.name,'ja'));if(!g.length)return[];
@@ -190,7 +195,9 @@ const draw=()=>{
       if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}ul.append(li)}
     const h=tint(el('h2','grp'),c);h.append(el('span','',c));return[h,ul]}));
   $('none').hidden=!!hit.length};
-$('q').oninput=draw;
+// しぼりこみを変えたら、一覧の先頭から見せる
+const head=()=>{const d=$('list').getBoundingClientRect().top-$('bar').getBoundingClientRect().bottom;if(d<0)scrollBy(0,d)};
+$('q').oninput=()=>{draw();head()};
 // 開き直したときは、いつも閲覧モードから始める
 $('mode').onclick=()=>{em=!em;draw()};
 
