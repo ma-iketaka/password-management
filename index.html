@@ -68,18 +68,25 @@ dl .btn{grid-column:2;grid-row:1/3;display:grid;place-items:center;text-decorati
 .row{font-size:14px;line-height:1.25;min-height:44px;padding:5px 0}.row small,.tag{font-size:11px}.grp{font-size:14px;margin-top:10px}
 dd{font-size:14px}dt{font-size:11px}
 /* カテゴリの色(--k)。白い字を重ねても読める濃さの色だけを使う */
-.row b{font-weight:400}.row{border-inline-start:5px solid var(--k);padding-inline-start:8px}
+.row b{font-weight:400}.row{padding-inline-start:8px}
 .grp{display:flex;border-bottom:0;padding-bottom:4px}.grp span,.kc{padding:1px 8px;border-radius:4px;background:var(--k);color:#fff;font-size:12px;font-weight:700}
 #list ul{border-top:1px solid var(--line)}
 #flt i{display:inline-block;width:10px;height:10px;margin-inline-end:6px;border-radius:3px;background:var(--k)}#flt [aria-pressed=true] i{box-shadow:0 0 0 1.5px #fff}
 #vt{border-inline-start:6px solid var(--k);padding-inline-start:9px}
+/* 閲覧モードと編集モード。追加とバックアップは編集モードのときだけ出す(登録がまだないときと、データを読めないときは、いつも出す) */
+body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view :is(#bk,#add){display:none}body.view #toast{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;gap:8px}#mode{flex:none;min-width:66px}#mode[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+#how{margin:6px 0 0;font-size:13px;color:var(--sub)}
+/* 一覧の行。右のボタンでログインページを開く */
+#list li{display:flex;align-items:center;border-inline-start:5px solid var(--k);border-bottom:1px solid var(--line)}#list .row{flex:1;border:0}
+.go{flex:none;display:grid;place-items:center;min-width:52px;min-height:44px;margin-inline-start:4px;color:var(--claret);font-size:13px;font-weight:700;text-underline-offset:3px}
 </style></head><body>
 <header><h1>アカウント台帳</h1></header>
 <main>
 <p class="box" id="msg" role="status" hidden></p>
 <section class="box" id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
 <section id="has" hidden>
-<input id="q" type="search" aria-label="探す" placeholder="名前・ID・メールで探す" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div class="top"><input id="q" type="search" aria-label="探す" placeholder="名前・ID・メールで探す" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" id="mode" aria-pressed="false">編集</button></div><p id="how" hidden>編集モードです。押すと編集できます。</p>
 <div class="chips" id="flt" role="group" aria-label="しぼりこみ"></div>
 <div id="list"></div><p id="none" role="status" hidden>あてはまる登録はありません。</p></section>
 <section id="empty" hidden><h2>まだ登録がありません</h2><p>どのサービスに、どのIDやメールで登録したかを残せます。</p><p class="err">パスワードや暗証番号は書かないでください。</p></section>
@@ -87,7 +94,7 @@ dd{font-size:14px}dt{font-size:11px}
 </main>
 <button class="btn main" id="add">アカウントを追加</button>
 
-<dialog id="vdlg" aria-labelledby="vt"><h2 id="vt" tabindex="-1"></h2><dl id="vl"></dl><div class="act"><button class="btn" id="vcl">閉じる</button><button class="btn main" id="ved">編集</button></div></dialog>
+<dialog id="vdlg" aria-labelledby="vt"><h2 id="vt" tabindex="-1"></h2><dl id="vl"></dl><button class="btn wide" id="vcl">閉じる</button></dialog>
 
 <dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate autocomplete="off"><h2 id="dt" tabindex="-1"></h2>
 <label for="name">サービス名</label><input id="name" maxlength="60" autocomplete="off" placeholder="例:楽天市場">
@@ -121,7 +128,7 @@ const TFA=[['','未確認'],['none','なし'],['sms','SMS・電話'],['mail','�
 const HINTS=['iPhoneの「パスワード」','Googleでログイン','Appleでログイン','LINEでログイン'];
 const LIM={name:60,uid:200,mail:200,hint:200,memo:500};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
-let store=null,items=[],ready=false,edit=null,filt='',got=[];
+let store=null,items=[],ready=false,em=false,edit=null,filt='',got=[];
 try{store=window.localStorage;store.setItem(KEY+'.t','1');store.removeItem(KEY+'.t')}catch{store=null}
 
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -141,9 +148,10 @@ const clean=x=>{if(!x||typeof x!=='object')return null;const o={id:/^[\w-]{1,60}
 const read=()=>{const t=store.getItem(KEY);if(!t)return[];const v=JSON.parse(t).items.map(clean);if(v.includes(null))throw Error('data');return v};
 // 別の画面で変えた分を消さないよう、書く直前に読み直す
 const now=()=>store?read():items;
-const write=n=>{store?.setItem(KEY,JSON.stringify({v:1,items:n}));items=n;draw()};
+const write=n=>{if(!items.length)em=true; // 最初の1件のあとも、続けて追加できるように
+  store?.setItem(KEY,JSON.stringify({v:1,items:n}));items=n;draw()};
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
-const load=()=>{try{items=now();ready=true;$('add').hidden=false;say(store?'':'この開き方では保存できません。入力した内容は閉じると消えます。');draw()}catch{ready=false;$('add').hidden=true;$('has').hidden=$('empty').hidden=true;say('保存データを読み込めませんでした。データはそのまま残してあります。')}};
+const load=()=>{try{items=now();ready=true;$('add').hidden=false;say(store?'':'この開き方では保存できません。入力した内容は閉じると消えます。');draw()}catch{ready=false;$('add').hidden=true;$('has').hidden=$('empty').hidden=true;document.body.classList.remove('view');say('保存データを読み込めませんでした。データはそのまま残してあります。')}};
 
 // ---- お知らせ ----
 let tm;
@@ -156,6 +164,7 @@ if(!$('toast').showPopover)$('toast').hidden=true;
 // ---- 一覧 ----
 const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const draw=()=>{
+  document.body.classList.toggle('view',!em&&!!items.length);$('mode').textContent=em?'完了':'編集';$('mode').setAttribute('aria-pressed',em);$('how').hidden=!em;
   $('has').hidden=!items.length;$('empty').hidden=!!items.length;
   const no=items.filter(x=>x.tfa==='none').length,F=[['','すべて',items.length]];
   if(no)F.push(['!','2段階認証なし',no]);
@@ -166,22 +175,24 @@ const draw=()=>{
   const w=norm($('q').value).split(/\s+/).filter(Boolean);
   const hit=items.filter(x=>(!filt||(filt==='!'?x.tfa==='none':x.cat===filt))&&w.every(q=>norm([x.name,x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
   $('list').replaceChildren(...CATS.flatMap(c=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>a.name.localeCompare(b.name,'ja'));if(!g.length)return[];
-    const ul=el('ul');for(const x of g){const li=el('li'),b=tint(el('button','row'),c),s=el('span');s.append(el('b','',x.name));const who=x.uid||x.mail;if(who)s.append(el('small','',who));b.append(s);
-      if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>view(x);li.append(b);ul.append(li)}
+    const ul=el('ul');for(const x of g){const li=tint(el('li'),c),b=el('button','row'),s=el('span');s.append(el('b','',x.name));const who=x.uid||x.mail;if(who)s.append(el('small','',who));b.append(s);
+      if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>em?form(x):view(x);li.append(b);
+      if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}ul.append(li)}
     const h=tint(el('h2','grp'),c);h.append(el('span','',c));return[h,ul]}));
   $('none').hidden=!!hit.length};
 $('q').oninput=draw;
+// 開き直したときは、いつも閲覧モードから始める
+$('mode').onclick=()=>{em=!em;draw()};
 
 // ---- 見る ----
 const copy=async(t,n)=>{try{await navigator.clipboard.writeText(t);toast(n+'をコピーしました')}catch{toast('コピーできませんでした。長押しで選んでください')}};
-const view=x=>{edit=x.id;$('vt').textContent=x.name;tint($('vt'),x.cat);
+const view=x=>{$('vt').textContent=x.name;tint($('vt'),x.cat);
   const L=[['カテゴリ',x.cat],['ログインID',x.uid,1],['登録メール',x.mail,1],['2段階認証・パスキー',tname(x.tfa)],['パスワードの場所・ヒント',x.hint],['ログインページ',x.url,2],['メモ',x.memo]];
   $('vl').replaceChildren(...L.filter(l=>l[1]).map(([n,v,k])=>{const d=el('div'),w=el('dd');w.append(n==='カテゴリ'?tint(el('span','kc',v),v):v);d.append(el('dt','',n),w);
     if(k===1){const b=el('button','btn sm','コピー');b.setAttribute('aria-label',n+'をコピー');b.onclick=()=>copy(v,n);d.append(b)}
     if(k===2){const a=el('a','btn sm','開く');a.href=v;a.target='_blank';a.rel='noopener noreferrer';d.append(a)}return d}));
   open('vdlg','vt')};
 $('vcl').onclick=()=>$('vdlg').close();
-$('ved').onclick=()=>{$('vdlg').close();form(items.find(x=>x.id===edit))};
 
 // ---- 追加・編集 ----
 $('cat').append(...CATS.map(c=>new Option(c,c)));$('tfa').append(...TFA.map(t=>new Option(t[1],t[0])));
