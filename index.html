@@ -80,10 +80,10 @@ body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view 
 /* 一覧の行。右のボタンでログインページを開く */
 #list li{display:flex;align-items:center;border-inline-start:5px solid var(--k);border-bottom:1px solid var(--line)}#list .row{flex:1;border:0}
 .go{flex:none;display:grid;place-items:center;min-width:52px;min-height:44px;margin-inline-start:4px;color:var(--claret);font-size:13px;font-weight:700;text-underline-offset:3px}
-/* 検索としぼりこみは、一覧を動かしても上に残す。時刻や電池の表示の後ろは見出しと同じ色でふさぐ */
-#has{display:contents}#bar{position:sticky;z-index:1;top:env(safe-area-inset-top,0px);margin:-6px -16px 0;padding:6px 16px 4px;background:var(--bg)}
-body::before{content:"";position:fixed;z-index:1;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#7a0f34}
-html{scroll-padding-top:calc(110px + env(safe-area-inset-top,0px))}
+/* 見出しと検索としぼりこみは、一覧を動かしても上に残す。--hは見出しの高さ(余白24+字20+余白14+線4) */
+:root{--h:calc(62px + env(safe-area-inset-top,0px))}header{position:sticky;top:0;z-index:1;height:var(--h)}h1{line-height:20px}
+#has{display:contents}#bar{position:sticky;z-index:1;top:var(--h);margin:-6px -16px 0;padding:6px 16px 4px;background:var(--bg)}
+html{scroll-padding-top:calc(110px + var(--h))}
 /* 退会したもの。灰色にして取り消し線を引く */
 .off{--k:var(--gone)!important}.off :is(.row,.row small,.go),#vt.off{color:var(--gone)}.off :is(.row b,.row small),#vt.off{text-decoration:line-through}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}input::-webkit-date-and-time-value{text-align:start}
