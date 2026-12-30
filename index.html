@@ -84,16 +84,19 @@ body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view 
 :root{--h:calc(62px + env(safe-area-inset-top,0px))}header{position:sticky;top:0;z-index:1;height:var(--h)}h1{line-height:20px}
 #has{display:contents}#bar{position:sticky;z-index:1;top:var(--h);margin:-6px -16px 0;padding:6px 16px 4px;background:var(--bg)}
 html{scroll-padding-top:calc(110px + var(--h))}
+/* カテゴリ2の色付きタグ */
+#list .row b{display:inline}.k2{display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:9px;background:var(--k);color:#fff;font-size:11px;font-weight:700;font-style:normal;line-height:1.35}dd .k2{margin:0;font-size:12px}
 /* 退会したもの。灰色にして取り消し線を引く */
 .off{--k:var(--gone)!important}.off :is(.row,.row small,.go),#vt.off{color:var(--gone)}.off :is(.row b,.row small),#vt.off{text-decoration:line-through}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}input::-webkit-date-and-time-value{text-align:start}
+.off .k2{background:none;color:var(--gone);box-shadow:inset 0 0 0 1px}
 </style></head><body>
 <header><h1>アカウント台帳</h1></header>
 <main>
 <p class="box" id="msg" role="status" hidden></p>
 <section class="box" id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
 <section id="has" hidden>
-<div id="bar"><div class="top"><input id="q" type="search" aria-label="探す" placeholder="名前・ID・メールで探す" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" id="mode" aria-pressed="false">編集</button></div>
+<div id="bar"><div class="top"><input id="q" type="search" aria-label="探す" placeholder="名前・ID・カテゴリ2で探す" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" id="mode" aria-pressed="false">編集</button></div>
 <div class="chips" id="flt" role="group" aria-label="しぼりこみ"></div></div>
 <p id="how" hidden>編集モードです。押すと編集できます。</p>
 <div id="list"></div><p id="none" role="status" hidden>あてはまる登録はありません。</p></section>
@@ -107,6 +110,7 @@ html{scroll-padding-top:calc(110px + var(--h))}
 <dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate autocomplete="off"><h2 id="dt" tabindex="-1"></h2>
 <label for="name">サービス名</label><input id="name" maxlength="60" autocomplete="off" placeholder="例:楽天市場">
 <label for="cat">カテゴリ</label><select id="cat"></select>
+<label for="cat2">カテゴリ2 <small>(任意。候補を押すか、自由に入力)</small></label><input id="cat2" maxlength="20" autocomplete="off" placeholder="例:クレジットカード"><div class="chips" id="cs" role="group" aria-label="カテゴリ2の候補"></div>
 <label for="uid">ログインID <small>(任意)</small></label><input id="uid" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
 <label for="mail">登録メール <small>(任意)</small></label><input id="mail" type="email" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="chips" id="ms" role="group" aria-label="使ったことのあるメール"></div>
 <label for="tfa">2段階認証・パスキー</label><select id="tfa"></select>
@@ -133,9 +137,12 @@ const KEY='daicho.v1',LK='daicho.last';
 const CATS=['買い物','お金','携帯・ネット','動画・音楽・本','SNS・連絡','旅行・交通','健康','仕事・学び','役所・公共','ゲーム・趣味','その他'];
 const COL=['#c2410c','#15803d','#1d4ed8','#7e22ce','#be185d','#0e7490','#4d7c0f','#3f6296','#854d0e','#b91c1c','#6b6b6b'];
 const tint=(e,c)=>{e.style.setProperty('--k',COL[CATS.indexOf(c)]);return e};
+// カテゴリ2は自由に付けられる。色は「予約(旅行)」の「(」より前の言葉で決まり、同じ言葉はいつも同じ色になる
+const K2=['クレジットカード','キャッシュカード','Web決済','証券','予約','会員','クラウド','保険','仮想通貨','住宅ローン'];
+const tag2=t=>{const e=el('i','k2',t),b=t.split(/[((]/)[0],n=K2.indexOf(b);e.style.setProperty('--k',COL[n<0?[...b].reduce((a,c)=>(a*31+c.codePointAt(0))%9973,7)%10:n]);return e};
 const TFA=[['','未確認'],['none','なし'],['sms','SMS・電話'],['mail','メール'],['app','認証アプリ'],['key','パスキー'],['other','その他の方法']];
 const HINTS=['iPhoneの「パスワード」','Googleでログイン','Appleでログイン','LINEでログイン'];
-const LIM={name:60,uid:200,mail:200,hint:200,memo:500};
+const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:500};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 let store=null,items=[],ready=false,em=false,edit=null,filt='',got=[];
 try{store=window.localStorage;store.setItem(KEY+'.t','1');store.removeItem(KEY+'.t')}catch{store=null}
@@ -155,7 +162,10 @@ const tname=k=>TFA.find(t=>t[0]===k)[1];
 
 // ---- 保存 ----
 // 1件ずつ確かめ、決まった項目だけを取り出す。使えないものは null
-const clean=x=>{if(!x||typeof x!=='object')return null;const o={id:/^[\w-]{1,60}$/.test(x.id)?x.id:id()};
+const clean=x=>{if(!x||typeof x!=='object')return null;
+  // 前にメモへ「種類:○○」と書いて取り込んだものは、カテゴリ2へ移す
+  if(x.cat2===undefined&&typeof x.memo==='string'){const m=x.memo.match(/^種類:([^\n。]{1,20})(?:。|\n|$)/);if(m)x={...x,cat2:m[1],memo:x.memo.slice(m[0].length)}}
+  const o={id:/^[\w-]{1,60}$/.test(x.id)?x.id:id()};
   for(const k in LIM)o[k]=typeof x[k]==='string'?x[k].trim().slice(0,LIM[k]):'';
   if(!o.name)return null;
   o.cat=CATS.includes(x.cat)?x.cat:'その他';o.tfa=TFA.some(t=>t[0]===x.tfa)?x.tfa:'';o.url=typeof x.url==='string'?link(x.url)||'':'';o.since=day(x.since);o.left=day(x.left);return o};
@@ -188,9 +198,9 @@ const draw=()=>{
   const sx=$('flt').scrollLeft;
   $('flt').replaceChildren(...F.map(([k,t,n],i)=>{const b=chip(t+' '+n,k===filt,()=>{filt=k;draw();head();$('flt').children[i]?.focus()});if(CATS.includes(k))b.prepend(tint(el('i'),k));return b}));$('flt').scrollLeft=sx;
   const w=norm($('q').value).split(/\s+/).filter(Boolean);
-  const hit=items.filter(x=>(!filt||(filt==='!'?weak(x):filt==='x'?off(x):x.cat===filt))&&w.every(q=>norm([x.name,x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
+  const hit=items.filter(x=>(!filt||(filt==='!'?weak(x):filt==='x'?off(x):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
   $('list').replaceChildren(...CATS.flatMap(c=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||a.name.localeCompare(b.name,'ja'));if(!g.length)return[];
-    const ul=el('ul');for(const x of g){const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));s.append(el('b','',x.name));const who=x.uid||x.mail;if(who)s.append(el('small','',who));b.append(s);
+    const ul=el('ul');for(const x of g){const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));s.append(el('b','',x.name));if(x.cat2)s.append(tag2(x.cat2));const who=x.uid||x.mail;if(who)s.append(el('small','',who));b.append(s);
       if(off(x))b.append(el('span','tag','退会済み'));else if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>em?form(x):view(x);li.append(b);
       if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}ul.append(li)}
     const h=tint(el('h2','grp'),c);h.append(el('span','',c));return[h,ul]}));
@@ -204,8 +214,8 @@ $('mode').onclick=()=>{em=!em;draw()};
 // ---- 見る ----
 const copy=async(t,n)=>{try{await navigator.clipboard.writeText(t);toast(n+'をコピーしました')}catch{toast('コピーできませんでした。長押しで選んでください')}};
 const view=x=>{$('vt').textContent=x.name;tint($('vt'),x.cat);$('vt').classList.toggle('off',off(x));
-  const L=[['カテゴリ',x.cat],['ログインID',x.uid,1],['登録メール',x.mail,1],['2段階認証・パスキー',tname(x.tfa)],['パスワードの場所・ヒント',x.hint],['ログインページ',x.url,2],['登録日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]];
-  $('vl').replaceChildren(...L.filter(l=>l[1]).map(([n,v,k])=>{const d=el('div'),w=el('dd');w.append(n==='カテゴリ'?tint(el('span','kc',v),v):v);d.append(el('dt','',n),w);
+  const L=[['カテゴリ',x.cat],['カテゴリ2',x.cat2],['ログインID',x.uid,1],['登録メール',x.mail,1],['2段階認証・パスキー',tname(x.tfa)],['パスワードの場所・ヒント',x.hint],['ログインページ',x.url,2],['登録日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]];
+  $('vl').replaceChildren(...L.filter(l=>l[1]).map(([n,v,k])=>{const d=el('div'),w=el('dd');w.append(n==='カテゴリ'?tint(el('span','kc',v),v):n==='カテゴリ2'?tag2(v):v);d.append(el('dt','',n),w);
     if(k===1){const b=el('button','btn sm','コピー');b.setAttribute('aria-label',n+'をコピー');b.onclick=()=>copy(v,n);d.append(b)}
     if(k===2){const a=el('a','btn sm','開く');a.href=v;a.target='_blank';a.rel='noopener noreferrer';d.append(a)}return d}));
   open('vdlg','vt')};
@@ -213,12 +223,13 @@ $('vcl').onclick=()=>$('vdlg').close();
 
 // ---- 追加・編集 ----
 $('cat').append(...CATS.map(c=>new Option(c,c)));$('tfa').append(...TFA.map(t=>new Option(t[1],t[0])));
-const FIELDS=['name','cat','uid','mail','tfa','hint','url','since','left','memo'];
+const FIELDS=['name','cat','cat2','uid','mail','tfa','hint','url','since','left','memo'];
 const fail=(t,e)=>{$('err').textContent=t;$('err').hidden=!t;e?.focus()};
 const form=x=>{edit=x?.id||null;fail('');$('dt').textContent=x?'アカウントを編集':'アカウントを追加';
   for(const k of FIELDS)$(k).value=x?x[k]:k==='cat'?(CATS.includes(filt)?filt:CATS[0]):'';
-  const m=new Map;for(const i of items)if(i.mail)m.set(i.mail,(m.get(i.mail)||0)+1);
-  const top=[...m].sort((a,b)=>b[1]-a[1]).slice(0,5).map(a=>a[0]);
+  const used=k=>{const m=new Map;for(const i of items)if(i[k])m.set(i[k],(m.get(i[k])||0)+1);return[...m].sort((a,b)=>b[1]-a[1]).map(a=>a[0])};
+  const top=used('mail').slice(0,5);
+  $('cs').replaceChildren(...[...new Set([...used('cat2'),...K2])].map(t=>chip(t,null,()=>$('cat2').value=t)));
   $('ms').hidden=!top.length;$('ms').replaceChildren(...top.map(t=>chip(t,null,()=>$('mail').value=t)));
   $('hs').replaceChildren(...HINTS.map(t=>chip(t,null,()=>$('hint').value=t)));
   $('del').hidden=!x;open('dlg','dt')};
