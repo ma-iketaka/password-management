@@ -84,6 +84,8 @@ body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view 
 :root{--h:calc(62px + env(safe-area-inset-top,0px))}header{position:sticky;top:0;z-index:1;height:var(--h)}h1{line-height:20px}
 #has{display:contents}#bar{position:sticky;z-index:1;top:var(--h);margin:-6px -16px 0;padding:6px 16px 4px;background:var(--bg)}
 html{scroll-padding-top:calc(110px + var(--h))}
+/* 編集画面の文字も、一覧と同じ14pxにそろえる */
+#dlg :is(input,select,textarea,.btn){font-size:14px}#dlg :is(input,select){height:40px}#dlg label{font-size:12px;margin-top:8px}#dlg label small{font-size:11px}#dlg .chips{margin-top:3px}#dlg .chips button{font-size:12px;height:36px;padding:0 11px}#dlg .err{font-size:13px}
 /* カテゴリ2の色付きタグ */
 #list .row b{display:inline}.k2{display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:9px;background:var(--k);color:#fff;font-size:11px;font-weight:700;font-style:normal;line-height:1.35}dd .k2{margin:0;font-size:12px}
 /* 退会したもの。灰色にして取り消し線を引く */
@@ -145,6 +147,8 @@ const TFA=[['','未確認'],['none','なし'],['sms','SMS・電話'],['mail','�
 const HINTS=['iPhoneの「パスワード」','Googleでログイン','Appleでログイン','LINEでログイン'];
 const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:500};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+// iPhoneは16pxより小さい入力欄を押すと画面が拡大するので、それを止める(iPhoneでは指での拡大は今までどおりできる)
+if(phone&&!/Android/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';
 let store=null,items=[],ready=false,em=false,edit=null,filt='',got=[];
 try{store=window.localStorage;store.setItem(KEY+'.t','1');store.removeItem(KEY+'.t')}catch{store=null}
 
