@@ -58,7 +58,6 @@ dialog p{margin:6px 0}
 dl{margin:8px 0 0}dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 dt{grid-column:1;font-size:13px;color:var(--sub)}dd{grid-column:1;margin:0;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
 dl .btn{grid-column:2;grid-row:1/3;display:grid;place-items:center;text-decoration:none}
-.act{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px}
 .err{color:var(--claret);font-weight:500}
 #ilist{margin:0;padding-inline-start:1.2em;overflow-wrap:anywhere}#file{height:auto;padding:12px}
 #toast{position:fixed;z-index:2;left:50%;translate:-50%;bottom:calc(66px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),440px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 8px 4px 16px;min-height:52px;border-radius:6px;background:var(--ink);color:var(--bg);border:0;margin:0;inset-block-start:auto;inset-inline-end:auto}
@@ -84,13 +83,21 @@ body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view 
 :root{--h:calc(62px + env(safe-area-inset-top,0px))}header{position:sticky;top:0;z-index:1;height:var(--h)}h1{line-height:20px}
 #has{display:contents}#bar{position:sticky;z-index:1;top:var(--h);margin:-6px -16px 0;padding:6px 16px 4px;background:var(--bg)}
 html{scroll-padding-top:calc(110px + var(--h))}
-/* 編集画面の文字は、一覧より一回り小さくする */
-#dlg :is(input,select,textarea,.btn){font-size:12px}#dlg :is(input,select){height:36px;padding-inline:10px}#dlg textarea{height:56px;padding-inline:10px}#dlg h2{font-size:14px}#dlg label{font-size:11px;margin:6px 0 1px}#dlg label small{font-size:10px}#dlg .chips{margin-top:1px}#dlg .chips button{font-size:11px;height:32px;padding:0 10px}#dlg .btn{min-height:40px}#dlg .err{font-size:12px}
+/* 編集画面。3つのまとまりに分け、項目名を左、入力を右に置く。やめると保存は上に残す。候補(.chips)は、押した項目のものだけ出す */
+#dlg{font-size:12px;padding-top:0}
+.eh{position:sticky;top:0;z-index:1;margin:0 -16px;padding:8px 16px;background:var(--bg)}.eh>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.eh h2{font-size:14px}.eh .btn{min-height:40px;padding:4px 14px;font-size:13px;justify-self:start}.eh .main{justify-self:end}#cancel{border:0;padding-inline:0 14px}.eh .err{margin:6px 0 0;font-size:12px}
+.card{margin:4px 0 12px;background:var(--field);border-radius:10px;overflow:hidden}
+.fr{display:grid;grid-template-columns:100px 1fr;align-items:center;padding-inline-start:12px}.fr+.fr{border-top:1px solid var(--line)}
+.fr label{margin:0;font-size:12px;color:var(--sub)}.fr :is(input,select,textarea){height:42px;padding:0 12px 0 10px;border:0;border-radius:0;background:none;font-size:12px}.fr textarea{height:64px;padding-block:12px;line-height:1.5}
+.fr :focus-visible{outline-offset:-3px;border-radius:8px}.fr ::placeholder{color:var(--sub);opacity:.75}
+.fr .chips{grid-column:1/-1;margin:0;padding:0 12px 8px 0}.fr .chips button{height:34px;padding:0 11px;font-size:12px}.fr:not(.on) .chips{display:none}
+.note{margin:-6px 0 12px 12px!important;font-size:11px;color:var(--sub)}
+#del{min-height:40px;margin:0;border:0;color:var(--claret);font-size:12px}
 /* カテゴリ2の色付きタグ */
 #list .row b{display:inline}.k2{display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:9px;background:var(--k);color:#fff;font-size:11px;font-weight:700;font-style:normal;line-height:1.35}dd .k2{margin:0;font-size:12px}
 /* 退会したもの。灰色にして取り消し線を引く */
 .off{--k:var(--gone)!important}.off :is(.row,.row small,.go),#vt.off{color:var(--gone)}.off :is(.row b,.row small),#vt.off{text-decoration:line-through}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}input::-webkit-date-and-time-value{text-align:start}
+input::-webkit-date-and-time-value{text-align:start}
 .off .k2{background:none;color:var(--gone);box-shadow:inset 0 0 0 1px}
 </style></head><body>
 <header><h1>アカウント台帳</h1></header>
@@ -109,20 +116,26 @@ html{scroll-padding-top:calc(110px + var(--h))}
 
 <dialog id="vdlg" aria-labelledby="vt"><h2 id="vt" tabindex="-1"></h2><dl id="vl"></dl><button class="btn wide" id="vcl">閉じる</button></dialog>
 
-<dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate autocomplete="off"><h2 id="dt" tabindex="-1"></h2>
-<label for="name">サービス名</label><input id="name" maxlength="60" autocomplete="off" placeholder="例:楽天市場">
-<label for="cat">カテゴリ</label><select id="cat"></select>
-<label for="cat2">カテゴリ2 <small>(任意。候補を押すか、自由に入力)</small></label><input id="cat2" maxlength="20" autocomplete="off" placeholder="例:クレジットカード"><div class="chips" id="cs" role="group" aria-label="カテゴリ2の候補"></div>
-<label for="uid">ログインID <small>(任意)</small></label><input id="uid" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-<label for="mail">登録メール <small>(任意)</small></label><input id="mail" type="email" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="chips" id="ms" role="group" aria-label="使ったことのあるメール"></div>
-<label for="tfa">2段階認証・パスキー</label><select id="tfa"></select>
-<label for="hint">パスワードの場所・ヒント <small>(任意。パスワードそのものは書かない)</small></label><input id="hint" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="chips" id="hs" role="group" aria-label="場所の候補"></div>
-<label for="url">ログインページ <small>(任意)</small></label><input id="url" type="url" inputmode="url" maxlength="2000" autocomplete="off" autocapitalize="off" placeholder="https://">
-<div class="two"><div><label for="since">登録日 <small>(任意)</small></label><input id="since" type="date"></div><div><label for="left">退会日 <small>(退会したら)</small></label><input id="left" type="date"></div></div>
-<label for="memo">メモ <small>(任意)</small></label><textarea id="memo" maxlength="500"></textarea>
-<p class="err" id="err" role="alert" hidden></p>
-<div class="act"><button class="btn" type="button" id="cancel">やめる</button><button class="btn main">保存する</button></div>
-<button class="btn wide" type="button" id="del">削除する</button></form></dialog>
+<dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate autocomplete="off"><div class="eh"><div><button class="btn" type="button" id="cancel">やめる</button><h2 id="dt" tabindex="-1"></h2><button class="btn main">保存</button></div><p class="err" id="err" role="alert" hidden></p></div>
+<div class="card">
+<div class="fr"><label for="name">サービス名</label><input id="name" maxlength="60" autocomplete="off" placeholder="例:楽天市場"></div>
+<div class="fr"><label for="cat">カテゴリ</label><select id="cat"></select></div>
+<div class="fr"><label for="cat2">カテゴリ2</label><input id="cat2" maxlength="20" autocomplete="off" placeholder="なし"><div class="chips" id="cs" role="group" aria-label="カテゴリ2の候補"></div></div>
+</div>
+<div class="card">
+<div class="fr"><label for="uid">ログインID</label><input id="uid" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+<div class="fr"><label for="mail">登録メール</label><input id="mail" type="email" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="chips" id="ms" role="group" aria-label="使ったことのあるメール"></div></div>
+<div class="fr"><label for="url">ログインページ</label><input id="url" type="url" inputmode="url" maxlength="2000" autocomplete="off" autocapitalize="off" placeholder="https://"></div>
+<div class="fr"><label for="tfa">2段階認証</label><select id="tfa"></select></div>
+<div class="fr"><label for="hint">パスワードの場所</label><input id="hint" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hn"><div class="chips" id="hs" role="group" aria-label="場所の候補"></div></div>
+</div>
+<p class="note" id="hn">パスワードそのものは書かないでください。</p>
+<div class="card">
+<div class="fr"><label for="since">登録日</label><input id="since" type="date"></div>
+<div class="fr"><label for="left">退会日</label><input id="left" type="date"></div>
+<div class="fr"><label for="memo">メモ</label><textarea id="memo" maxlength="500"></textarea></div>
+</div>
+<button class="btn wide" type="button" id="del">このアカウントを削除</button></form></dialog>
 
 <dialog id="idlg" aria-labelledby="it"><h2 id="it" tabindex="-1">データを読み込む</h2>
 <div id="i1"><label for="file">書き出したファイルを選ぶ</label><input id="file" type="file" accept=".json,application/json"></div>
@@ -237,7 +250,11 @@ const form=x=>{edit=x?.id||null;fail('');$('dt').textContent=x?'アカウント�
   $('cs').replaceChildren(...[...new Set([...used('cat2'),...K2])].map(t=>chip(t,null,()=>$('cat2').value=t)));
   $('ms').hidden=!top.length;$('ms').replaceChildren(...top.map(t=>chip(t,null,()=>$('mail').value=t)));
   $('hs').replaceChildren(...HINTS.map(t=>chip(t,null,()=>$('hint').value=t)));
-  $('del').hidden=!x;open('dlg','dt')};
+  $('del').hidden=!x;near();open('dlg','dt')};
+// 候補は、いま入力している項目のものだけ出す。ボタンを押したときに位置がずれないよう、次の項目に移るまでは閉じない
+const near=r=>{for(const e of $('f').querySelectorAll('.fr'))e.classList.toggle('on',e===r)};
+$('f').addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea'))near(e.target.closest('.fr'))});
+$('f').addEventListener('mousedown',e=>{if(e.target.closest('.chips'))e.preventDefault()});
 $('add').onclick=()=>form();$('cancel').onclick=()=>$('dlg').close();
 $('f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(FIELDS.map(k=>[k,$(k).value]));
   if(!v.name.trim())return fail('サービス名を入れてください。',$('name'));
