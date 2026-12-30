@@ -138,8 +138,9 @@ const CATS=['買い物','お金','携帯・ネット','動画・音楽・本','S
 const COL=['#c2410c','#15803d','#1d4ed8','#7e22ce','#be185d','#0e7490','#4d7c0f','#3f6296','#854d0e','#b91c1c','#6b6b6b'];
 const tint=(e,c)=>{e.style.setProperty('--k',COL[CATS.indexOf(c)]);return e};
 // カテゴリ2は自由に付けられる。色は「予約(旅行)」の「(」より前の言葉で決まり、同じ言葉はいつも同じ色になる
-const K2=['クレジットカード','キャッシュカード','Web決済','証券','予約','会員','クラウド','保険','仮想通貨','住宅ローン'];
-const tag2=t=>{const e=el('i','k2',t),b=t.split(/[((]/)[0],n=K2.indexOf(b);e.style.setProperty('--k',COL[n<0?[...b].reduce((a,c)=>(a*31+c.codePointAt(0))%9973,7)%10:n]);return e};
+const K2=['クレジットカード','キャッシュカード','Web決済','証券','予約','会員','クラウド','保険','仮想通貨','住宅ローン',
+  'ゲーム','ふるさと納税','通販','電子書籍','ファッション','チケット','運動記録','AI','お店','動画','音楽','競馬','SNS','フリマ','マッチング'];
+const tag2=t=>{const e=el('i','k2',t),b=t.split(/[((]/)[0],n=K2.indexOf(b);e.style.setProperty('--k',COL[n<0?[...b].reduce((a,c)=>(a*31+c.codePointAt(0))%9973,7)%10:n%10]);return e};
 const TFA=[['','未確認'],['none','なし'],['sms','SMS・電話'],['mail','メール'],['app','認証アプリ'],['key','パスキー'],['other','その他の方法']];
 const HINTS=['iPhoneの「パスワード」','Googleでログイン','Appleでログイン','LINEでログイン'];
 const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:500};
@@ -265,6 +266,13 @@ const ierr=t=>{$('ierr').textContent=t;$('ierr').hidden=!t};
 $('imp').onclick=()=>{if(!ready)return toast('保存データを読み込めないため、今は使えません');$('file').value='';ierr('');$('i1').hidden=false;$('i2').hidden=true;open('idlg','it')};
 $('icl').onclick=()=>$('idlg').close();
 const check=t=>{let v;try{v=JSON.parse(t.replace(/^\uFEFF/,''))}catch{}
+  $('iadd').textContent='今の登録に追加する';
+  // カテゴリ2だけをまとめて付けるファイル。空欄のものにだけ入れ、ほかの内容は変えない
+  if(v?.app==='daicho'&&v.cat2&&typeof v.cat2==='object'){
+    got=now().filter(x=>!x.cat2&&Object.hasOwn(v.cat2,x.id)).map(x=>clean({...x,cat2:v.cat2[x.id]})).filter(x=>x.cat2);
+    if(!got.length)return ierr('カテゴリ2を付ける登録がありませんでした。');
+    $('isum').textContent=got.length+'件に、カテゴリ2を付けます。ほかの内容は変わりません。';$('ilist').replaceChildren(...got.map(g=>el('li','',g.name+' → '+g.cat2)));
+    $('iadd').textContent='カテゴリ2を付ける';$('irep').hidden=true;$('i1').hidden=true;$('i2').hidden=false;return}
   if(v?.app!=='daicho'||!Array.isArray(v.items))return ierr('このアプリのデータではないようです。書き出したファイルを選んでください。');
   const m=new Map;for(const x of v.items){const c=clean(x);if(c){if(m.has(c.id))c.id=id();m.set(c.id,c)}}
   got=[...m.values()];if(!got.length)return ierr('読み込める登録がありませんでした。');
@@ -272,7 +280,7 @@ const check=t=>{let v;try{v=JSON.parse(t.replace(/^\uFEFF/,''))}catch{}
   $('isum').textContent=got.length+'件見つかりました。'+(bad?bad+'件は内容が正しくないため除きます。':'')+(same?'うち'+same+'件は登録済みのため、追加すると上書きします。':'');
   $('ilist').replaceChildren(...got.map(g=>el('li','',g.name)));$('irep').hidden=!items.length;$('i1').hidden=true;$('i2').hidden=false};
 $('file').onchange=async()=>{const f=$('file').files[0];ierr('');if(!f)return;if(f.size>5e6)return ierr('ファイルが大きすぎます。');try{check(await f.text())}catch{ierr('ファイルを開けませんでした。')}};
-const take=rep=>{try{const o=now(),s=new Set(got.map(g=>g.id));write(rep?got:[...o.filter(x=>!s.has(x.id)),...got]);$('idlg').close();toast(got.length+'件を読み込みました',o)}catch{ierr('この端末に保存できませんでした。')}};
+const take=rep=>{try{const o=now(),s=new Set(got.map(g=>g.id));write(rep?got:[...o.filter(x=>!s.has(x.id)),...got]);$('idlg').close();toast(got.length+($('iadd').textContent==='カテゴリ2を付ける'?'件にカテゴリ2を付けました':'件を読み込みました'),o)}catch{ierr('この端末に保存できませんでした。')}};
 $('iadd').onclick=()=>take(false);$('irep').onclick=()=>take(true);
 
 // ---- はじめ ----
