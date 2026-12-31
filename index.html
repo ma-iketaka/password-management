@@ -69,12 +69,12 @@ dd{font-size:14px}dt{font-size:11px}
 /* カテゴリの色(--k)。白い字を重ねても読める濃さの色だけを使う */
 .row b{font-weight:400}.row{padding-inline-start:8px}
 .grp{display:flex;border-bottom:0;padding-bottom:4px}.grp span,.kc{padding:1px 8px;border-radius:4px;background:var(--k);color:#fff;font-size:12px;font-weight:700}
-#list ul{border-top:1px solid var(--line)}
+#list{overflow-anchor:none}#list ul{border-top:1px solid var(--line)}
 #flt i{display:inline-block;width:10px;height:10px;margin-inline-end:6px;border-radius:3px;background:var(--k)}#flt [aria-pressed=true] i{box-shadow:0 0 0 1.5px #fff}
 #vt{border-inline-start:6px solid var(--k);padding-inline-start:9px}
 /* 閲覧モードと編集モード。追加とバックアップは編集モードのときだけ出す(登録がまだないときと、データを読めないときは、いつも出す) */
 body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view :is(#bk,#add){display:none}body.view #toast{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
-.top{display:flex;gap:8px}#mode{flex:none;min-width:66px}#mode[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.top{display:flex;gap:8px}.top .btn{flex:none;min-width:60px}.top [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
 #how{margin:6px 0 0;font-size:13px;color:var(--sub)}
 /* 一覧の行。右のボタンでログインページを開く */
 #list li{display:flex;align-items:center;border-inline-start:5px solid var(--k);border-bottom:1px solid var(--line)}#list .row{flex:1;border:0}
@@ -82,7 +82,7 @@ body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view 
 /* 見出しと検索としぼりこみは、一覧を動かしても上に残す。--hは見出しの高さ(余白24+字20+余白14+線4) */
 :root{--h:calc(62px + env(safe-area-inset-top,0px))}header{position:sticky;top:0;z-index:1;height:var(--h)}h1{line-height:20px}
 #has{display:contents}#bar{position:sticky;z-index:1;top:var(--h);margin:-6px -16px 0;padding:6px 16px 4px;background:var(--bg)}
-html{scroll-padding-top:calc(110px + var(--h))}
+#list :is(.row,.go){scroll-margin-top:calc(110px + var(--h))}
 /* 編集画面。3つのまとまりに分け、項目名を左、入力を右に置く。やめると保存は上に残す。候補(.chips)は、押した項目のものだけ出す */
 #dlg{font-size:12px;padding-top:0}
 .eh{position:sticky;top:0;z-index:1;margin:0 -16px;padding:8px 16px;background:var(--bg)}.eh>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.eh h2{font-size:14px}.eh .btn{min-height:40px;padding:4px 14px;font-size:13px;justify-self:start}.eh .main{justify-self:end}#cancel{border:0;padding-inline:0 14px}.eh .err{margin:6px 0 0;font-size:12px}
@@ -95,6 +95,8 @@ html{scroll-padding-top:calc(110px + var(--h))}
 #del{min-height:40px;margin:0;border:0;color:var(--claret);font-size:12px}
 /* カテゴリ2の色付きタグ */
 #list .row b{display:inline}.k2{display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:9px;background:var(--k);color:#fff;font-size:11px;font-weight:700;font-style:normal;line-height:1.35}dd .k2{margin:0;font-size:12px}
+/* 詳細を出しているときの、一覧の中の項目 */
+.dt{display:grid;grid-template-columns:56px minmax(0,1fr);gap:1px 8px;margin-top:3px;font-size:12px;line-height:1.4}.dt i{font-style:normal;font-size:11px;color:var(--sub);white-space:nowrap}.dt span{white-space:pre-wrap}.dt .u{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dt .w{color:var(--claret);font-weight:700}.off .dt i{color:inherit}
 /* 退会したもの。灰色にして取り消し線を引く */
 .off{--k:var(--gone)!important}.off :is(.row,.row small,.go),#vt.off{color:var(--gone)}.off :is(.row b,.row small),#vt.off{text-decoration:line-through}
 input::-webkit-date-and-time-value{text-align:start}
@@ -105,7 +107,7 @@ input::-webkit-date-and-time-value{text-align:start}
 <p class="box" id="msg" role="status" hidden></p>
 <section class="box" id="inst" hidden><h2>先にホーム画面へ追加してください</h2><ol><li>SafariかChromeでこのページを開き、共有ボタン(四角から上向き矢印)を押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面にできたアイコンから開いて登録する</li></ol><p><small>ここで登録した内容は、ホーム画面のアプリには引き継がれません。</small></p></section>
 <section id="has" hidden>
-<div id="bar"><div class="top"><input id="q" type="search" aria-label="探す" placeholder="名前・ID・カテゴリ2で探す" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" id="mode" aria-pressed="false">編集</button></div>
+<div id="bar"><div class="top"><input id="q" type="search" aria-label="探す" placeholder="名前・IDで探す" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" id="full" aria-pressed="false">詳細</button><button class="btn sm" id="mode" aria-pressed="false">編集</button></div>
 <div class="chips" id="flt" role="group" aria-label="しぼりこみ"></div></div>
 <p id="how" hidden>編集モードです。押すと編集できます。</p>
 <div id="list"></div><p id="none" role="status" hidden>あてはまる登録はありません。</p></section>
@@ -148,7 +150,7 @@ input::-webkit-date-and-time-value{text-align:start}
 <script>
 {
 const $=i=>document.getElementById(i);
-const KEY='daicho.v1',LK='daicho.last';
+const KEY='daicho.v1',LK='daicho.last',VK='daicho.full';
 const CATS=['買い物','お金','携帯・ネット','動画・音楽・本','SNS・連絡','旅行・交通','健康','仕事・学び','役所・公共','ゲーム・趣味','その他'];
 const COL=['#c2410c','#15803d','#1d4ed8','#7e22ce','#be185d','#0e7490','#4d7c0f','#3f6296','#854d0e','#b91c1c','#6b6b6b'];
 const tint=(e,c)=>{e.style.setProperty('--k',COL[CATS.indexOf(c)]);return e};
@@ -162,8 +164,9 @@ const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:500};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 // iPhoneは16pxより小さい入力欄を押すと画面が拡大するので、それを止める(iPhoneでは指での拡大は今までどおりできる)
 if(phone&&!/Android/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';
-let store=null,items=[],ready=false,em=false,edit=null,filt='',got=[];
+let store=null,items=[],ready=false,em=false,full=false,edit=null,filt='',got=[];
 try{store=window.localStorage;store.setItem(KEY+'.t','1');store.removeItem(KEY+'.t')}catch{store=null}
+try{full=store?.getItem(VK)==='1'}catch{}
 
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -206,8 +209,12 @@ if(!$('toast').showPopover)$('toast').hidden=true;
 // ---- 一覧 ----
 // カテゴリの中は、カテゴリ2、名前の順。カテゴリ2がないものはその後、退会したものは最後
 const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+// 詳細を出すときの中身。入っている項目だけを並べる
+const more=x=>{const d=el('span','dt'),L=x.uid&&x.uid===x.mail?[['ID・メール',x.uid]]:[['ID',x.uid],['メール',x.mail]];
+  L.push(['2段階認証',x.tfa&&tname(x.tfa),x.tfa==='none'&&!off(x)?'w':''],['パスワード',x.hint],['ページ',x.url.replace(/^https?:\/\/(www\.)?|\/$/g,''),'u'],['登録日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]);
+  for(const[n,v,c]of L)if(v)d.append(el('i','',n),el('span',c,v));return d};
 const draw=()=>{
-  document.body.classList.toggle('view',!em&&!!items.length);$('mode').textContent=em?'完了':'編集';$('mode').setAttribute('aria-pressed',em);$('how').hidden=!em;
+  document.body.classList.toggle('view',!em&&!!items.length);$('mode').textContent=em?'完了':'編集';$('mode').setAttribute('aria-pressed',em);$('how').hidden=!em;$('full').setAttribute('aria-pressed',full);
   $('has').hidden=!items.length;$('empty').hidden=!!items.length;
   const weak=x=>x.tfa==='none'&&!off(x),no=items.filter(weak).length,gone=items.filter(off).length,F=[['','すべて',items.length]];
   if(no)F.push(['!','2段階認証なし',no]);
@@ -219,14 +226,17 @@ const draw=()=>{
   const w=norm($('q').value).split(/\s+/).filter(Boolean);
   const hit=items.filter(x=>(!filt||(filt==='!'?weak(x):filt==='x'?off(x):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
   $('list').replaceChildren(...CATS.flatMap(c=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||a.cat2.localeCompare(b.cat2,'ja')||a.name.localeCompare(b.name,'ja'));if(!g.length)return[];
-    const ul=el('ul');for(const x of g){const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));s.append(el('b','',x.name));if(x.cat2)s.append(tag2(x.cat2));const who=x.uid||x.mail;if(who)s.append(el('small','',who));b.append(s);
-      if(off(x))b.append(el('span','tag','退会済み'));else if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>em?form(x):view(x);li.append(b);
+    const ul=el('ul');for(const x of g){const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));s.append(el('b','',x.name));if(x.cat2)s.append(tag2(x.cat2));const who=x.uid||x.mail;if(full)s.append(more(x));else if(who)s.append(el('small','',who));b.append(s);
+      if(full);else if(off(x))b.append(el('span','tag','退会済み'));else if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>em?form(x):view(x);li.append(b);
       if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}ul.append(li)}
     const h=tint(el('h2','grp'),c);h.append(el('span','',c));return[h,ul]}));
   $('none').hidden=!!hit.length};
 // しぼりこみを変えたら、一覧の先頭から見せる
 const head=()=>{const d=$('list').getBoundingClientRect().top-$('bar').getBoundingClientRect().bottom;if(d<0)scrollBy(0,d)};
 $('q').oninput=()=>{draw();head()};
+// 詳細と簡単な表示を切り替える。見ていた行が動かないように位置を合わせ、選んだ表示は次に開くときも使う
+$('full').onclick=()=>{const L=()=>[...$('list').querySelectorAll('li')],y=e=>e.getBoundingClientRect(),b=y($('bar')).bottom,l=L(),i=scrollY>0?l.findIndex(e=>y(e).bottom>b+1):-1,t=i<0?0:Math.max(y(l[i]).top,b);
+  full=!full;try{store?.setItem(VK,full?'1':'0')}catch{}draw();if(i>=0)scrollBy(0,y(L()[i]).top-t)};
 // 開き直したときは、いつも閲覧モードから始める
 $('mode').onclick=()=>{em=!em;draw()};
 
