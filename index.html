@@ -204,6 +204,7 @@ const shut=()=>{const p=$('toast');if(p.hidePopover){try{p.hidePopover()}catch{}
 if(!$('toast').showPopover)$('toast').hidden=true;
 
 // ---- 一覧 ----
+// カテゴリの中は、カテゴリ2、名前の順。カテゴリ2がないものはその後、退会したものは最後
 const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
 const draw=()=>{
   document.body.classList.toggle('view',!em&&!!items.length);$('mode').textContent=em?'完了':'編集';$('mode').setAttribute('aria-pressed',em);$('how').hidden=!em;
@@ -217,7 +218,7 @@ const draw=()=>{
   $('flt').replaceChildren(...F.map(([k,t,n],i)=>{const b=chip(t+' '+n,k===filt,()=>{filt=k;draw();head();$('flt').children[i]?.focus()});if(CATS.includes(k))b.prepend(tint(el('i'),k));return b}));$('flt').scrollLeft=sx;
   const w=norm($('q').value).split(/\s+/).filter(Boolean);
   const hit=items.filter(x=>(!filt||(filt==='!'?weak(x):filt==='x'?off(x):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
-  $('list').replaceChildren(...CATS.flatMap(c=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||a.name.localeCompare(b.name,'ja'));if(!g.length)return[];
+  $('list').replaceChildren(...CATS.flatMap(c=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||a.cat2.localeCompare(b.cat2,'ja')||a.name.localeCompare(b.name,'ja'));if(!g.length)return[];
     const ul=el('ul');for(const x of g){const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));s.append(el('b','',x.name));if(x.cat2)s.append(tag2(x.cat2));const who=x.uid||x.mail;if(who)s.append(el('small','',who));b.append(s);
       if(off(x))b.append(el('span','tag','退会済み'));else if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>em?form(x):view(x);li.append(b);
       if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}ul.append(li)}
