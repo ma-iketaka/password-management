@@ -309,6 +309,14 @@ const check=t=>{let v;try{v=JSON.parse(t.replace(/^\uFEFF/,''))}catch{}
     if(!got.length)return ierr('カテゴリ2を付ける登録がありませんでした。');
     $('isum').textContent=got.length+'件に、カテゴリ2を付けます。ほかの内容は変わりません。';$('ilist').replaceChildren(...got.map(g=>el('li','',g.name+' → '+g.cat2)));
     $('iadd').textContent='カテゴリ2を付ける';$('irep').hidden=true;$('i1').hidden=true;$('i2').hidden=false;return}
+  // パスワードの場所だけを書きかえるファイル。addには、まだ台帳にないものを入れられる
+  if(v?.app==='daicho'&&v.hint&&typeof v.hint==='object'){const o=now();
+    const ch=o.filter(x=>Object.hasOwn(v.hint,x.id)).map(x=>[x,clean({...x,hint:v.hint[x.id]})]).filter(([x,y])=>y.hint&&y.hint!==x.hint);
+    const ad=(Array.isArray(v.add)?v.add:[]).map(clean).filter(x=>x&&!o.some(y=>y.id===x.id));
+    got=[...ch.map(c=>c[1]),...ad];if(!got.length)return ierr('書きかえるものがありませんでした。');
+    $('isum').textContent=[ch.length&&ch.length+'件のパスワードの場所を書きかえます。ほかの内容は変わりません。',ad.length&&ad.length+'件を新しく追加します。'].filter(Boolean).join('');
+    $('ilist').replaceChildren(...ch.map(([x,y])=>el('li','',x.name+' → '+y.hint+(x.hint?'(今は「'+x.hint+'」)':''))),...ad.map(x=>el('li','','新しく追加:'+x.name)));
+    $('iadd').textContent='反映する';$('irep').hidden=true;$('i1').hidden=true;$('i2').hidden=false;return}
   if(v?.app!=='daicho'||!Array.isArray(v.items))return ierr('このアプリのデータではないようです。書き出したファイルを選んでください。');
   const m=new Map;for(const x of v.items){const c=clean(x);if(c){if(m.has(c.id))c.id=id();m.set(c.id,c)}}
   got=[...m.values()];if(!got.length)return ierr('読み込める登録がありませんでした。');
@@ -316,7 +324,7 @@ const check=t=>{let v;try{v=JSON.parse(t.replace(/^\uFEFF/,''))}catch{}
   $('isum').textContent=got.length+'件見つかりました。'+(bad?bad+'件は内容が正しくないため除きます。':'')+(same?'うち'+same+'件は登録済みのため、追加すると上書きします。':'');
   $('ilist').replaceChildren(...got.map(g=>el('li','',g.name)));$('irep').hidden=!items.length;$('i1').hidden=true;$('i2').hidden=false};
 $('file').onchange=async()=>{const f=$('file').files[0];ierr('');if(!f)return;if(f.size>5e6)return ierr('ファイルが大きすぎます。');try{check(await f.text())}catch{ierr('ファイルを開けませんでした。')}};
-const take=rep=>{try{const o=now(),s=new Set(got.map(g=>g.id));write(rep?got:[...o.filter(x=>!s.has(x.id)),...got]);$('idlg').close();toast(got.length+($('iadd').textContent==='カテゴリ2を付ける'?'件にカテゴリ2を付けました':'件を読み込みました'),o)}catch{ierr('この端末に保存できませんでした。')}};
+const take=rep=>{try{const o=now(),s=new Set(got.map(g=>g.id));write(rep?got:[...o.filter(x=>!s.has(x.id)),...got]);$('idlg').close();toast(got.length+({'カテゴリ2を付ける':'件にカテゴリ2を付けました','反映する':'件を反映しました'}[$('iadd').textContent]||'件を読み込みました'),o)}catch{ierr('この端末に保存できませんでした。')}};
 $('iadd').onclick=()=>take(false);$('irep').onclick=()=>take(true);
 
 // ---- はじめ ----
