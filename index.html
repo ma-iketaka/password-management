@@ -109,7 +109,9 @@ dialog p{margin:6px 0}
 #list .row{font-size:13px;min-height:40px;padding-block:4px}#list :is(.row small,.tag,.k2,.kc){font-size:10px}#list .go{font-size:12px;min-height:40px}
 /* 退会したもの。灰色にして取り消し線を引く */
 .off{--k:var(--gone)!important}.off :is(.row,.row small,.go){color:var(--gone)}.off :is(.row b,.pw){text-decoration:line-through}
-input::-webkit-date-and-time-value{text-align:start}
+/* iPhoneの日付の欄は、中の文字が上に寄る。文字の行を欄と同じ高さにして、まん中に置く */
+.fr input[type=date]{-webkit-appearance:none;appearance:none;padding-block:0;line-height:42px}
+input::-webkit-date-and-time-value{margin:0;height:42px;line-height:42px;text-align:start}
 .off :is(.k2,.kc,.pt){background:none;color:var(--gone);box-shadow:inset 0 0 0 1px}
 /* ボタンは枠を付けず、薄い背景だけにする。カードの上では、地の色を背景にして見分ける */
 :is(#bk,#cte) .btn{min-height:36px;font-size:13px}#cte .btn{padding-inline:10px}.fr .chips button:not([aria-pressed=true]){background:var(--bg)}:is(#del,#cdel,#toast .btn){background:none}/* カテゴリの編集。マネーマネジメントと同じ作り */
@@ -149,7 +151,7 @@ input::-webkit-date-and-time-value{text-align:start}
 </div>
 <p class="note" id="hn">パターンは記号だけを残します。パスワードそのものは書かないでください。「Bitwarden」を選ぶと、一覧の名前の前に🔑が付きます。</p>
 <div class="card">
-<div class="fr"><label for="since">登録日</label><input id="since" type="date"></div>
+<div class="fr"><label for="since">更新日</label><input id="since" type="date"></div>
 <div class="fr"><label for="left">退会日</label><input id="left" type="date"></div>
 <div class="fr"><label for="memo">メモ</label><textarea id="memo" maxlength="500"></textarea></div>
 </div>
@@ -284,7 +286,7 @@ const mkico=x=>{const e=el('span','ico',[...x.name][0]);e.setAttribute('aria-hid
   m.className='wait';m.src=a[i];e.append(m);return e};
 // 詳細を出すときの中身。入っている項目だけを並べる。ログインページは「開く」があるので出さない
 const more=x=>{const d=el('span','dt'),L=x.uid&&x.uid===x.mail?[['ID・メール',x.uid]]:[['ID',x.uid],['メール',x.mail]];
-  L.push(['2段階認証',x.tfa&&tname(x.tfa),x.tfa==='none'&&!off(x)?'w':''],['パスワード',x.hint],['登録日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]);
+  L.push(['2段階認証',x.tfa&&tname(x.tfa),x.tfa==='none'&&!off(x)?'w':''],['パスワード',x.hint],['更新日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]);
   for(const[n,v,c]of L)if(v)d.append(el('i','',n),el('span',c,v));return d};
 const draw=()=>{
   $('full').setAttribute('aria-pressed',full);
@@ -360,7 +362,6 @@ $('f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(FIELDS.map(k=>
   if(!v.name.trim())return fail('サービス名を入れてください。',$('name'));
   if(link(v.url)===null)return fail('ログインページは https:// で始まる形で入れてください。',$('url'));
   for(const k of['since','left'])if($(k).validity.badInput||v[k]&&!day(v[k]))return fail('日付を正しく入れてください。',$(k));
-  if(v.since&&v.left&&v.left<v.since)return fail('退会日は、登録日より後の日付にしてください。',$('left'));
   try{const o=clean({...v,id:edit||id()}),n=now();write(n.some(x=>x.id===o.id)?n.map(x=>x.id===o.id?o:x):[...n,o])}catch{return fail('この端末に保存できませんでした。')}
   $('dlg').close();toast('保存しました')};
 $('del').onclick=()=>{try{const o=now(),x=o.find(i=>i.id===edit);write(o.filter(i=>i.id!==edit));$('dlg').close();toast((x?'「'+x.name+'」':'')+'を削除しました',[o,cats,cats2])}catch{fail('削除できませんでした。')}};
