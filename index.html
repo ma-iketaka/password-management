@@ -84,7 +84,7 @@ body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view 
 #has{display:contents}#bar{position:sticky;z-index:1;top:var(--h);margin:-6px -16px 0;padding:6px 16px 4px;background:var(--bg)}
 #list :is(.row,.go){scroll-margin-top:calc(110px + var(--h))}
 /* 編集画面。3つのまとまりに分け、項目名を左、入力を右に置く。やめると保存は上に残す。候補(.chips)は、押した項目のものだけ出す */
-#dlg{font-size:12px;padding-top:0}
+#dlg{font-size:12px;padding-top:0;max-height:calc(100% - 64px - env(safe-area-inset-top,0px))}
 .eh{position:sticky;top:0;z-index:1;margin:0 -16px;padding:8px 16px;background:var(--bg)}.eh>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.eh h2{font-size:14px}.eh .btn{min-height:40px;padding:4px 14px;font-size:13px;justify-self:start}.eh .main{justify-self:end}#cancel{border:0;padding-inline:0 14px}.eh .err{margin:6px 0 0;font-size:12px}
 .card{margin:4px 0 12px;background:var(--field);border-radius:10px;overflow:hidden}
 .fr{display:grid;grid-template-columns:100px 1fr;align-items:center;padding-inline-start:12px}.fr+.fr{border-top:1px solid var(--line)}
@@ -260,6 +260,8 @@ $('vcl').onclick=()=>$('vdlg').close();
 $('cat').append(...CATS.map(c=>new Option(c,c)));$('tfa').append(...TFA.map(t=>new Option(t[1],t[0])));
 const FIELDS=['name','cat','cat2','uid','mail','tfa','hint','url','since','left','memo'];
 const fail=(t,e)=>{$('err').textContent=t;$('err').hidden=!t;e?.focus()};
+// 開いたときの内容。後ろを押して閉じるときに、書きかけがないかを比べる
+let was='';const vals=()=>JSON.stringify(FIELDS.map(k=>$(k).value));
 const form=x=>{edit=x?.id||null;fail('');$('dt').textContent=x?'アカウントを編集':'アカウントを追加';
   for(const k of FIELDS)$(k).value=x?x[k]:k==='cat'?(CATS.includes(filt)?filt:CATS[0]):'';
   const used=k=>{const m=new Map;for(const i of items)if(i[k])m.set(i[k],(m.get(i[k])||0)+1);return[...m].sort((a,b)=>b[1]-a[1]).map(a=>a[0])};
@@ -267,12 +269,16 @@ const form=x=>{edit=x?.id||null;fail('');$('dt').textContent=x?'アカウント�
   $('cs').replaceChildren(...[...new Set([...used('cat2'),...K2])].map(t=>chip(t,null,()=>$('cat2').value=t)));
   $('ms').hidden=!top.length;$('ms').replaceChildren(...top.map(t=>chip(t,null,()=>$('mail').value=t)));
   $('hs').replaceChildren(...HINTS.map(t=>chip(t,null,()=>$('hint').value=t)));
-  $('del').hidden=!x;near();open('dlg','dt')};
+  $('del').hidden=!x;near();was=vals();open('dlg','dt')};
 // 候補は、いま入力している項目のものだけ出す。ボタンを押したときに位置がずれないよう、次の項目に移るまでは閉じない
 const near=r=>{for(const e of $('f').querySelectorAll('.fr'))e.classList.toggle('on',e===r)};
 $('f').addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea'))near(e.target.closest('.fr'))});
 $('f').addEventListener('mousedown',e=>{if(e.target.closest('.chips'))e.preventDefault()});
 $('add').onclick=()=>form();$('cancel').onclick=()=>$('dlg').close();
+// 後ろの暗いところを押したら閉じる。中から外へなぞっただけのときは閉じない
+const back=(d,f)=>{let out=false;const o=e=>{const b=d.getBoundingClientRect();return e.target===d&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)};
+  d.addEventListener('pointerdown',e=>{out=o(e)});d.addEventListener('click',e=>{if(out&&o(e))f();out=false})};
+back($('vdlg'),()=>$('vdlg').close());back($('dlg'),()=>{if(vals()===was||confirm('変更を保存していません。保存せずに閉じますか?'))$('dlg').close()});
 $('f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(FIELDS.map(k=>[k,$(k).value]));
   if(!v.name.trim())return fail('サービス名を入れてください。',$('name'));
   if(link(v.url)===null)return fail('ログインページは https:// で始まる形で入れてください。',$('url'));
