@@ -244,11 +244,13 @@ const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.f
 // パスワードの場所に「Bitwarden」とあるものは、名前の前に鍵の印を付ける。簡単な一覧では、それ以外の場所だけを文字で出す
 const bw=x=>/bitwarden|ビットウォーデン/i.test(x.hint.normalize('NFKC'));
 const key=()=>{const k=el('span','key','🔑');k.setAttribute('role','img');k.setAttribute('aria-label','Bitwardenに登録済み');return k};
-// サイトのアイコン。登録先の一覧がよそに伝わらないよう、まとめて取れる外部サービスは使わず、そのサイト自身から取る
-// ログイン用のホストに無いことも多いので、最後に1つ上の www も見る。見つかった場所は、開いている間だけ覚える
+// サイトのアイコン。まずそのサイト自身から取り、取れなかったものだけGoogleのサービスに頼む(伝わるのはサイトのホスト名だけ)
+// ログイン用のホストに無いことも多いので、1つ上の www も見る。Googleは見つからないと16pxの地球の絵を返すので、それは使わない。見つかった場所は、開いている間だけ覚える
 const ICO=new Map,IEL=new Map;
+const GI='https://www.google.com/s2/favicons?sz=64&domain=';
 const isrc=u=>{const h=new URL(u).hostname,p=h.split('.'),q=p.slice(1),a=['https://'+h+'/favicon.ico','https://'+h+'/apple-touch-icon.png'];
-  if(p[0]!=='www'&&q.length>1&&!(q.length===2&&q[1].length===2&&q[0].length<4))a.push('https://www.'+q.join('.')+'/favicon.ico');return a};
+  if(p[0]!=='www'&&q.length>1&&!(q.length===2&&q[1].length===2&&q[0].length<4))a.push('https://www.'+q.join('.')+'/favicon.ico');
+  return[...a,GI+encodeURIComponent(h)]};
 // 一覧を描き直しても取り直さないよう、一度作った印はそのまま使い回す
 const icon=x=>{const k=x.url+'\n'+x.name,o=IEL.get(x.id);if(o?.k===k)return o.e;const e=mkico(x);IEL.set(x.id,{k,e});return e};
 const mkico=x=>{const e=el('span','ico',[...x.name][0]);e.setAttribute('aria-hidden','true');if(!x.url)return e;
@@ -256,7 +258,7 @@ const mkico=x=>{const e=el('span','ico',[...x.name][0]);e.setAttribute('aria-hid
   const m=new Image(16,16);m.alt='';m.loading='lazy';m.decoding='async';m.referrerPolicy='no-referrer';let i=ICO.get(h);
   const next=()=>{if(!navigator.onLine){IEL.delete(x.id);return m.remove()}i++;if(ICO.get(h)<i)ICO.set(h,i);if(a[i])m.src=a[i];else m.remove()};
   // 読めるまでは隠しておき、読めたら頭文字と入れかえる
-  m.onerror=next;m.onload=()=>{if(m.naturalWidth<8)return next();e.replaceChildren(m);m.className=''};
+  m.onerror=next;m.onload=()=>{if(m.naturalWidth<(a[i].startsWith(GI)?17:8))return next();e.replaceChildren(m);m.className=''};
   m.className='wait';m.src=a[i];e.append(m);return e};
 // 詳細を出すときの中身。入っている項目だけを並べる。ログインページは「開く」があるので出さない
 const more=x=>{const d=el('span','dt'),L=x.uid&&x.uid===x.mail?[['ID・メール',x.uid]]:[['ID',x.uid],['メール',x.mail]];
