@@ -147,7 +147,7 @@ input::-webkit-date-and-time-value{text-align:start}
 <div class="fr"><label for="pat">パターン</label><select id="pat" aria-describedby="hn"></select></div>
 <div class="fr"><label for="hint">パスワードの場所</label><input id="hint" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hn"><span id="hk" role="status"></span><div class="chips" id="hs" role="group" aria-label="場所の候補"></div></div>
 </div>
-<p class="note" id="hn">パターンは番号だけを残します。パスワードそのものは書かないでください。「Bitwarden」を選ぶと、一覧の名前の前に🔑が付きます。</p>
+<p class="note" id="hn">パターンは記号だけを残します。パスワードそのものは書かないでください。「Bitwarden」を選ぶと、一覧の名前の前に🔑が付きます。</p>
 <div class="card">
 <div class="fr"><label for="since">登録日</label><input id="since" type="date"></div>
 <div class="fr"><label for="left">退会日</label><input id="left" type="date"></div>
@@ -198,8 +198,8 @@ let cats2=null;
 const list2=(n=items)=>{const u=[...new Set(n.map(x=>x.cat2).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja')).filter(t=>!cats2?.some(c=>c.name===t));return[...cats2||[],...u.map(name=>({name,color:col2(name)}))]};
 const tag2=t=>{const e=el('i','k2',t);e.style.setProperty('--k',cats2?.find(c=>c.name===t)?.color||col2(t));return e};
 const TFA=[['','未確認'],['none','なし'],['sms','SMS・電話'],['mail','メール'],['app','認証アプリ'],['key','パスキー'],['other','その他の方法']];
-// パスワードのパターン。番号だけを残し、中身は書かない
-const PATS=['1','2','3'];
+// パスワードのパターン。記号だけを残し、中身は書かない。前に1〜3で付けたものは、A〜Cに置きかえる
+const PATS=['A','B','C','D','E'],pt=t=>({1:'A',2:'B',3:'C'})[t]||(PATS.includes(t)?t:'');
 const HINTS=['Bitwarden','iPhoneの「パスワード」','Googleでログイン','Appleでログイン','LINEでログイン'];
 const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:500};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
@@ -230,7 +230,7 @@ const clean=x=>{if(!x||typeof x!=='object')return null;
   const o={id:/^[\w-]{1,60}$/.test(x.id)?x.id:id()};
   for(const k in LIM)o[k]=typeof x[k]==='string'?x[k].trim().slice(0,LIM[k]):'';
   if(!o.name)return null;
-  o.cat=nm(x.cat)||'その他';o.cat2=nm(x.cat2);o.pat=PATS.includes(String(x.pat))?String(x.pat):'';o.tfa=TFA.some(t=>t[0]===x.tfa)?x.tfa:'';o.url=typeof x.url==='string'?link(x.url)||'':'';o.since=day(x.since);o.left=day(x.left);return o};
+  o.cat=nm(x.cat)||'その他';o.cat2=nm(x.cat2);o.pat=pt(x.pat);o.tfa=TFA.some(t=>t[0]===x.tfa)?x.tfa:'';o.url=typeof x.url==='string'?link(x.url)||'':'';o.since=day(x.since);o.left=day(x.left);return o};
 const read=()=>{const t=store.getItem(KEY);if(!t){cats=DEF;cats2=null;return[]}const d=JSON.parse(t),v=d.items.map(clean);if(v.includes(null))throw Error('data');cats=fit(v,cclean(d.cats)||DEF);cats2=cclean(d.cats2);return v};
 // 別の画面で変えた分を消さないよう、書く直前に読み直す(カテゴリも一緒に最新になる)
 const now=()=>store?read():items;
