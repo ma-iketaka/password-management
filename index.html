@@ -45,7 +45,6 @@ textarea{height:64px;padding-block:8px;resize:vertical}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:54px;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;line-height:1.3;text-align:start;cursor:pointer}
 .row span{overflow-wrap:anywhere}.row b,.row small{display:block}
 .tag{padding:2px 8px;border-radius:9px;font-size:12px;background:rgba(128,128,128,.16);white-space:nowrap}
-.tag.no{background:none;border:1px solid var(--claret);color:var(--claret);font-weight:700}
 #none{padding:12px 0}
 #bk{margin-top:18px;padding-top:10px;border-top:1px solid var(--line)}#bk p{margin:4px 0 0;font-size:13px;color:var(--sub)}
 .hd{display:flex;align-items:center;gap:8px}.hd h2{margin-inline-end:auto}
@@ -97,8 +96,8 @@ dialog p{margin:6px 0}
 /* カテゴリの札(.kc)とカテゴリ2の札(.k2)。マネーマネジメントと同じく、カテゴリは四角い色付き、カテゴリ2は丸くてうすい色 */
 #list .row b{display:inline}.kc{display:inline-block;padding:0 5px;border-radius:4px;background:var(--k);color:var(--t,#fff);font-weight:500;line-height:1.35}.k2{display:inline-block;padding:0 6px;border-radius:9px;background:color-mix(in srgb,var(--k) 20%,transparent);color:inherit;font-size:11px;font-style:normal;font-weight:400;line-height:1.35}
 /* 詳細を出しているときの、一覧の中の項目 */
-.dt{display:grid;grid-template-columns:51px minmax(0,1fr);gap:0 8px;margin-top:2px;font-size:11px;line-height:1.4}.dt i{font-style:normal;font-size:10px;color:var(--sub);white-space:nowrap}.dt span{white-space:pre-wrap}.dt .w{color:var(--claret);font-weight:700}.off .dt i{color:inherit}
-/* 名前の下の段。カテゴリ、カテゴリ2、パターン、パスワードの場所の順に並べ、入りきらなければ次の行へ送る。IDとメールは詳細のときだけ出す。Bitwardenにあるものは、パスワードの場所の前に鍵の印(.key) */
+.dt{display:grid;grid-template-columns:61px minmax(0,1fr);gap:0 8px;margin-top:2px;font-size:11px;line-height:1.4}.dt i{font-style:normal;font-size:10px;color:var(--sub);white-space:nowrap}.dt span{white-space:pre-wrap}.off .dt i{color:inherit}
+/* 名前の下の段。カテゴリ、カテゴリ2、パターン、ログイン方法の順に並べ、入りきらなければ次の行へ送る。IDとメールは詳細のときだけ出す。Bitwardenにあるものは、ログイン方法の前に鍵の印(.key) */
 #list .sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;margin-top:2px}.pw{color:var(--ink)}.off .pw{color:inherit}
 .key{display:inline-block;margin-inline-end:4px;font-size:.85em}.off .key{filter:grayscale(1)}
 /* パスワードのパターンの札。カテゴリの四角い札と見分けるため、丸くする */
@@ -147,15 +146,14 @@ input::-webkit-date-and-time-value{margin:0;height:42px;line-height:42px;text-al
 <div class="fr"><label for="uid">ログインID</label><input id="uid" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="cp" type="button" hidden>コピー</button></div>
 <div class="fr"><label for="mail">登録メール</label><input id="mail" type="email" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="cp" type="button" hidden>コピー</button><div class="chips" id="ms" role="group" aria-label="使ったことのあるメール"></div></div>
 <div class="fr"><label for="url">ログインページ</label><input id="url" type="url" inputmode="url" maxlength="2000" autocomplete="off" autocapitalize="off" placeholder="https://"></div>
-<div class="fr"><label for="tfa">2段階認証</label><select id="tfa"></select></div>
 <div class="fr"><label for="pat">パターン</label><select id="pat" aria-describedby="hn"></select><span id="pk" aria-hidden="true"></span></div>
-<div class="fr"><label for="hint">パスワードの場所</label><input id="hint" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hn"><span id="hk" role="status"></span><div class="chips" id="hs" role="group" aria-label="場所の候補"></div></div>
+<div class="fr"><label for="hint">ログイン方法</label><input id="hint" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hn"><span id="hk" role="status"></span><div class="chips" id="hs" role="group" aria-label="ログイン方法の候補"></div></div>
 </div>
 <p class="note" id="hn">パターンは記号だけを残します。パスワードそのものは書かないでください。「Bitwarden」を選ぶと、一覧にも🔑が付きます。</p>
 <div class="card">
 <div class="fr"><label for="since">更新日</label><input id="since" type="date"></div>
 <div class="fr"><label for="left">退会日</label><input id="left" type="date"></div>
-<div class="fr"><label for="memo">メモ</label><textarea id="memo" maxlength="500"></textarea></div>
+<div class="fr"><label for="memo">メモ</label><textarea id="memo" maxlength="520"></textarea></div>
 </div>
 <button class="btn wide" type="button" id="del">このアカウントを削除</button></form></div></dialog>
 
@@ -211,14 +209,15 @@ const ptag=t=>{const e=el('span','pt',t);e.style.setProperty('--k',PCOL[t]);e.st
 // 一覧では、丸の右にヒントも出す
 const phint=t=>{const p=ptag(t);if(!pats[t])return p;const e=el('span','ph');e.style.setProperty('--k',PCOL[t]);e.append(p,el('span','',pats[t]));return e};
 const tag2=t=>{const e=el('i','k2',t);e.style.setProperty('--k',cats2?.find(c=>c.name===t)?.color||col2(t));return e};
-const TFA=[['','未確認'],['none','なし'],['sms','SMS・電話'],['mail','メール'],['app','認証アプリ'],['key','パスキー'],['other','その他の方法']];
+// 前にあった「2段階認証」の項目。入っていたものは、読み込むときにメモの最後へ移す
+const TFA={none:'なし',sms:'SMS・電話',mail:'メール',app:'認証アプリ',key:'パスキー',other:'その他の方法'};
 // パスワードのパターン。記号だけを残し、中身は書かない。前に1〜3で付けたものは、A〜Cに置きかえる
 // NP は「どのパターンでもない」と決めたもの。空欄(まだ決めていない)とは分ける
 const NP='-',PATS=['A','B','C','D','E'],pt=t=>({1:'A',2:'B',3:'C'})[t]||(t===NP||PATS.includes(t)?t:''),ptn=t=>t===NP?'パターンなし':t;
 const PCOL={A:'#c81e1e',B:'#1d4ed8',C:'#15803d',D:'#ffc400',E:'#7e22ce'};
 const nopat=x=>!x.pat&&!off(x);
 const HINTS=['Bitwarden','Bitwarden(パスキーのみ)','iPhoneの「パスワード」','パスキーのみ','Googleでログイン','Appleでログイン','LINEでログイン'];
-const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:500};
+const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:520};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 // iPhoneは16pxより小さい入力欄を押すと画面が拡大するので、それを止める(iPhoneでは指での拡大は今までどおりできる)
 if(phone&&!/Android/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';
@@ -237,7 +236,6 @@ const day=t=>typeof t==='string'&&/^\d{4}-\d\d-\d\d$/.test(t)&&!isNaN(Date.parse
 const jday=t=>t.replace(/-/g,'/');
 // 退会日が来ていれば退会済み。先の日付なら、その日までは使用中のまま
 const off=x=>!!x.left&&x.left<=iso(new Date);
-const tname=k=>TFA.find(t=>t[0]===k)[1];
 
 // ---- 保存 ----
 // 1件ずつ確かめ、決まった項目だけを取り出す。使えないものは null
@@ -247,7 +245,7 @@ const clean=x=>{if(!x||typeof x!=='object')return null;
   const o={id:/^[\w-]{1,60}$/.test(x.id)?x.id:id()};
   for(const k in LIM)o[k]=typeof x[k]==='string'?x[k].trim().slice(0,LIM[k]):'';
   if(!o.name)return null;
-  o.cat=nm(x.cat)||'その他';o.cat2=nm(x.cat2);o.pat=pt(x.pat);o.tfa=TFA.some(t=>t[0]===x.tfa)?x.tfa:'';o.url=typeof x.url==='string'?link(x.url)||'':'';o.since=day(x.since);o.left=day(x.left);return o};
+  o.cat=nm(x.cat)||'その他';o.cat2=nm(x.cat2);o.pat=pt(x.pat);if(Object.hasOwn(TFA,x.tfa))o.memo+=(o.memo?'\n':'')+'2段階認証:'+TFA[x.tfa];o.url=typeof x.url==='string'?link(x.url)||'':'';o.since=day(x.since);o.left=day(x.left);return o};
 const read=()=>{const t=store.getItem(KEY);if(!t){cats=DEF;cats2=null;pats={};return[]}const d=JSON.parse(t),v=d.items.map(clean);if(v.includes(null))throw Error('data');cats=fit(v,cclean(d.cats)||DEF);cats2=cclean(d.cats2);pats=pclean(d.pats);return v};
 // 別の画面で変えた分を消さないよう、書く直前に読み直す(カテゴリも一緒に最新になる)
 const now=()=>store?read():items;
@@ -269,7 +267,7 @@ if(!$('toast').showPopover)$('toast').hidden=true;
 // ---- 一覧 ----
 // カテゴリの中は、カテゴリ2、名前の順。カテゴリ2がないものはその後、退会したものは最後
 const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
-// パスワードの場所に「Bitwarden」とあるものは、その文字の前に鍵の印を付ける
+// ログイン方法に「Bitwarden」とあるものは、その文字の前に鍵の印を付ける
 const bw=x=>/bitwarden|ビットウォーデン/i.test(x.hint.normalize('NFKC'));
 const key=()=>{const k=el('span','key','🔑');k.setAttribute('role','img');k.setAttribute('aria-label','Bitwardenに登録済み');return k};
 const place=(x,c)=>{const e=el('span',c,x.hint);if(bw(x)){const k=el('span','key','🔑');k.setAttribute('aria-hidden','true');e.prepend(k)}return e};
@@ -291,13 +289,12 @@ const mkico=x=>{const e=el('span','ico',[...x.name][0]);e.setAttribute('aria-hid
   m.className='wait';m.src=a[i];e.append(m);return e};
 // 詳細を出すときの中身。入っている項目だけを並べる。ログインページは「開く」があるので出さない
 const more=x=>{const d=el('span','dt'),L=x.uid&&x.uid===x.mail?[['ID・メール',x.uid]]:[['ID',x.uid],['メール',x.mail]];
-  L.push(['2段階認証',x.tfa&&tname(x.tfa),x.tfa==='none'&&!off(x)?'w':''],['パスワード',x.hint],['更新日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]);
-  for(const[n,v,c]of L)if(v)d.append(el('i','',n),n==='パスワード'?place(x,''):el('span',c,v));return d};
+  L.push(['ログイン方法',x.hint],['更新日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]);
+  for(const[n,v]of L)if(v)d.append(el('i','',n),n==='ログイン方法'?place(x,''):el('span','',v));return d};
 const draw=()=>{
   $('full').setAttribute('aria-pressed',full);
   $('has').hidden=!items.length;$('empty').hidden=!!items.length;
-  const weak=x=>x.tfa==='none'&&!off(x),no=items.filter(weak).length,gone=items.filter(off).length,F=[['','すべて',items.length]];
-  if(no)F.push(['\n!','2段階認証なし',no]);
+  const gone=items.filter(off).length,F=[['','すべて',items.length]];
   for(const t of[...PATS,NP]){const n=items.filter(x=>x.pat===t).length;if(n)F.push(['\np'+t,ptn(t),n])}
   // まだパターンを付けていないもの。退会したものは付けなくてよいので数えない
   {const n=items.filter(nopat).length;if(n)F.push(['\nn','パターン未設定',n])}
@@ -307,9 +304,9 @@ const draw=()=>{
   const sx=$('flt').scrollLeft;
   $('flt').replaceChildren(...F.map(([k,t,n],i)=>{const p=k.startsWith('\np')&&PCOL[t],b=chip(p?String(n):t+' '+n,k===filt,()=>{filt=k;draw();head();$('flt').children[i]?.focus()});if(cats.some(c=>c.name===k))b.prepend(tint(el('i'),k));if(p){b.prepend(ptag(t));b.setAttribute('aria-label','パターン'+t+' '+n+'件')}return b}));$('flt').scrollLeft=sx;
   const r2=new Map(list2().map((c,i)=>[c.name,i])),w=norm($('q').value).split(/\s+/).filter(Boolean);
-  const hit=items.filter(x=>(!filt||(filt==='\n!'?weak(x):filt==='\nx'?off(x):filt==='\nn'?nopat(x):filt.startsWith('\np')?x.pat===filt.slice(2):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.pat&&'パターン'+(x.pat===NP?'なし':x.pat),x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
+  const hit=items.filter(x=>(!filt||(filt==='\nx'?off(x):filt==='\nn'?nopat(x):filt.startsWith('\np')?x.pat===filt.slice(2):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.pat&&'パターン'+(x.pat===NP?'なし':x.pat),x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
   $('list').replaceChildren(...cats.flatMap(({name:c})=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||r2.get(a.cat2)-r2.get(b.cat2)||a.name.localeCompare(b.name,'ja'));return g.map(x=>{const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));s.append(icon(x),el('b','',x.name));const m=el('small','sub');m.append(el('span','kc',c));if(x.cat2)m.append(tag2(x.cat2));if(x.pat&&x.pat!==NP)m.append(phint(x.pat));if(!full&&x.hint)m.append(place(x,'pw'));s.append(m);if(full)s.append(more(x));b.append(s);
-      if(full);else if(off(x))b.append(el('span','tag','退会済み'));else if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>form(x);li.append(b);
+      if(full);else if(off(x))b.append(el('span','tag','退会済み'));b.onclick=()=>form(x);li.append(b);
       if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}return li})}));
   $('none').hidden=!!hit.length};
 // しぼりこみを変えたら、一覧の先頭から見せる
@@ -323,8 +320,7 @@ const copy=async(t,n)=>{try{await navigator.clipboard.writeText(t);toast(n+'を�
 const CP=[['uid','ログインID'],['mail','登録メール']].map(([k,n])=>{const b=$(k).nextElementSibling;b.setAttribute('aria-label',n+'をコピー');b.onclick=()=>copy($(k).value.trim(),n);$(k).addEventListener('input',()=>b.hidden=!$(k).value.trim());return()=>b.hidden=!$(k).value.trim()});
 
 // ---- 追加・編集 ----
-$('tfa').append(...TFA.map(t=>new Option(t[1],t[0])));
-const FIELDS=['name','cat','cat2','uid','mail','tfa','pat','hint','url','since','left','memo'];
+const FIELDS=['name','cat','cat2','uid','mail','pat','hint','url','since','left','memo'];
 const fail=(t,e)=>{$('err').textContent=t;$('err').hidden=!t;e?.focus()};
 // 開いたときの内容。後ろを押して閉じるときに、書きかけがないかを比べる
 let was='';const vals=()=>JSON.stringify(FIELDS.map(k=>$(k).value));
@@ -441,12 +437,12 @@ const check=t=>{let v;try{v=JSON.parse(t.replace(/^\uFEFF/,''))}catch{}
     if(!got.length)return ierr('カテゴリ2を付ける登録がありませんでした。');
     $('isum').textContent=got.length+'件に、カテゴリ2を付けます。ほかの内容は変わりません。';$('ilist').replaceChildren(...got.map(g=>el('li','',g.name+' → '+g.cat2)));
     $('iadd').textContent='カテゴリ2を付ける';$('irep').hidden=true;$('i1').hidden=true;$('i2').hidden=false;return}
-  // パスワードの場所だけを書きかえるファイル。addには、まだ台帳にないものを入れられる
+  // ログイン方法だけを書きかえるファイル。addには、まだ台帳にないものを入れられる
   if(v?.app==='daicho'&&v.hint&&typeof v.hint==='object'){const o=now();
     const ch=o.filter(x=>Object.hasOwn(v.hint,x.id)).map(x=>[x,clean({...x,hint:v.hint[x.id]})]).filter(([x,y])=>y.hint&&y.hint!==x.hint);
     const ad=(Array.isArray(v.add)?v.add:[]).map(clean).filter(x=>x&&!o.some(y=>y.id===x.id));
     got=[...ch.map(c=>c[1]),...ad];if(!got.length)return ierr('書きかえるものがありませんでした。');
-    $('isum').textContent=[ch.length&&ch.length+'件のパスワードの場所を書きかえます。ほかの内容は変わりません。',ad.length&&ad.length+'件を新しく追加します。'].filter(Boolean).join('');
+    $('isum').textContent=[ch.length&&ch.length+'件のログイン方法を書きかえます。ほかの内容は変わりません。',ad.length&&ad.length+'件を新しく追加します。'].filter(Boolean).join('');
     $('ilist').replaceChildren(...ch.map(([x,y])=>el('li','',x.name+' → '+y.hint+(x.hint?'(今は「'+x.hint+'」)':''))),...ad.map(x=>el('li','','新しく追加:'+x.name)));
     $('iadd').textContent='反映する';$('irep').hidden=true;$('i1').hidden=true;$('i2').hidden=false;return}
   if(v?.app!=='daicho'||!Array.isArray(v.items))return ierr('このアプリのデータではないようです。書き出したファイルを選んでください。');
