@@ -326,8 +326,8 @@ const back=(d,can)=>{let inn=false;d.addEventListener('pointerdown',e=>{inn=e.ta
     if(on===null){if(Math.max(Math.abs(x),Math.abs(dy))<4)return;on=dy>Math.abs(x);if(!on)return}
     if(e.cancelable)e.preventDefault();put(Math.max(0,dy))},{passive:false});
   d.addEventListener('touchcancel',()=>{if(on&&!tm)put(0,true);on=false});
-  // 画面の高さの6割まで下げて離したら閉じる。足りなければ、すばやくなぞっても元の位置に戻す
-  d.addEventListener('touchend',()=>{if(!on||tm)return;on=false;const h=s.offsetHeight;if(dy<h*.6||!can())return put(0,true);
+  // 画面の高さの半分まで下げて離したら閉じる。足りなければ、すばやくなぞっても元の位置に戻す
+  d.addEventListener('touchend',()=>{if(!on||tm)return;on=false;const h=s.offsetHeight;if(dy<h*.5||!can())return put(0,true);
     if(slow.matches)return d.close();put(h,true);tm=setTimeout(()=>d.close(),180)})};
 const lose=()=>confirm('変更を保存していません。保存せずに閉じますか?');
 back($('dlg'),()=>vals()===was||lose());for(const i of['idlg','bdlg'])back($(i),()=>true);
