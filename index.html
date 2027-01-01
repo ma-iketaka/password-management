@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self';form-action 'none';base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';connect-src 'self';img-src 'self' https:;form-action 'none';base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#7a0f34">
@@ -99,6 +99,8 @@ dialog p{margin:6px 0}
 /* 名前の下の段。カテゴリ、カテゴリ2、パスワードの場所の順に並べ、入りきらなければ次の行へ送る。IDとメールは詳細のときだけ出す。Bitwardenにあるものは名前の前に鍵の印(.key) */
 #list .sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;margin-top:2px}.pw{color:var(--ink)}.off .pw{color:inherit}
 .key{display:inline-block;margin-inline-end:4px;font-size:.85em}.off .key{filter:grayscale(1)}
+/* サイトのアイコン。取れるまでと、取れないサイトは頭文字を出す */
+.ico{display:inline-grid;place-items:center;width:16px;height:16px;margin-inline-end:5px;border-radius:4px;overflow:hidden;vertical-align:top;background:rgba(128,128,128,.22);color:var(--sub);font-size:10px;line-height:1}.ico img{display:block;width:16px;height:16px;object-fit:contain;background:#fff}.ico .wait{position:absolute;opacity:0}.off .ico{filter:grayscale(1);opacity:.6}
 /* 一覧の文字は、ほかの画面より一回り小さくする */
 #list .row{font-size:13px;min-height:40px;padding-block:4px}#list :is(.row small,.tag,.k2,.kc){font-size:10px}#list .go{font-size:12px;min-height:40px}
 /* 退会したもの。灰色にして取り消し線を引く */
@@ -242,6 +244,20 @@ const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.f
 // パスワードの場所に「Bitwarden」とあるものは、名前の前に鍵の印を付ける。簡単な一覧では、それ以外の場所だけを文字で出す
 const bw=x=>/bitwarden|ビットウォーデン/i.test(x.hint.normalize('NFKC'));
 const key=()=>{const k=el('span','key','🔑');k.setAttribute('role','img');k.setAttribute('aria-label','Bitwardenに登録済み');return k};
+// サイトのアイコン。登録先の一覧がよそに伝わらないよう、まとめて取れる外部サービスは使わず、そのサイト自身から取る
+// ログイン用のホストに無いことも多いので、最後に1つ上の www も見る。見つかった場所は、開いている間だけ覚える
+const ICO=new Map,IEL=new Map;
+const isrc=u=>{const h=new URL(u).hostname,p=h.split('.'),q=p.slice(1),a=['https://'+h+'/favicon.ico','https://'+h+'/apple-touch-icon.png'];
+  if(p[0]!=='www'&&q.length>1&&!(q.length===2&&q[1].length===2&&q[0].length<4))a.push('https://www.'+q.join('.')+'/favicon.ico');return a};
+// 一覧を描き直しても取り直さないよう、一度作った印はそのまま使い回す
+const icon=x=>{const k=x.url+'\n'+x.name,o=IEL.get(x.id);if(o?.k===k)return o.e;const e=mkico(x);IEL.set(x.id,{k,e});return e};
+const mkico=x=>{const e=el('span','ico',[...x.name][0]);e.setAttribute('aria-hidden','true');if(!x.url)return e;
+  const a=isrc(x.url),h=a[0];if(!ICO.has(h))ICO.set(h,0);if(!a[ICO.get(h)])return e;
+  const m=new Image(16,16);m.alt='';m.loading='lazy';m.decoding='async';m.referrerPolicy='no-referrer';let i=ICO.get(h);
+  const next=()=>{if(!navigator.onLine){IEL.delete(x.id);return m.remove()}i++;if(ICO.get(h)<i)ICO.set(h,i);if(a[i])m.src=a[i];else m.remove()};
+  // 読めるまでは隠しておき、読めたら頭文字と入れかえる
+  m.onerror=next;m.onload=()=>{if(m.naturalWidth<8)return next();e.replaceChildren(m);m.className=''};
+  m.className='wait';m.src=a[i];e.append(m);return e};
 // 詳細を出すときの中身。入っている項目だけを並べる。ログインページは「開く」があるので出さない
 const more=x=>{const d=el('span','dt'),L=x.uid&&x.uid===x.mail?[['ID・メール',x.uid]]:[['ID',x.uid],['メール',x.mail]];
   L.push(['2段階認証',x.tfa&&tname(x.tfa),x.tfa==='none'&&!off(x)?'w':''],['パスワード',x.hint],['登録日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]);
@@ -258,7 +274,7 @@ const draw=()=>{
   $('flt').replaceChildren(...F.map(([k,t,n],i)=>{const b=chip(t+' '+n,k===filt,()=>{filt=k;draw();head();$('flt').children[i]?.focus()});if(cats.some(c=>c.name===k))b.prepend(tint(el('i'),k));return b}));$('flt').scrollLeft=sx;
   const r2=new Map(list2().map((c,i)=>[c.name,i])),w=norm($('q').value).split(/\s+/).filter(Boolean);
   const hit=items.filter(x=>(!filt||(filt==='\n!'?weak(x):filt==='\nx'?off(x):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
-  $('list').replaceChildren(...cats.flatMap(({name:c})=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||r2.get(a.cat2)-r2.get(b.cat2)||a.name.localeCompare(b.name,'ja'));return g.map(x=>{const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));if(bw(x))s.append(key());s.append(el('b','',x.name));const m=el('small','sub');m.append(el('span','kc',c));if(x.cat2)m.append(tag2(x.cat2));if(!full&&x.hint&&!bw(x))m.append(el('span','pw',x.hint));s.append(m);if(full)s.append(more(x));b.append(s);
+  $('list').replaceChildren(...cats.flatMap(({name:c})=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||r2.get(a.cat2)-r2.get(b.cat2)||a.name.localeCompare(b.name,'ja'));return g.map(x=>{const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));if(bw(x))s.append(key());s.append(icon(x),el('b','',x.name));const m=el('small','sub');m.append(el('span','kc',c));if(x.cat2)m.append(tag2(x.cat2));if(!full&&x.hint&&!bw(x))m.append(el('span','pw',x.hint));s.append(m);if(full)s.append(more(x));b.append(s);
       if(full);else if(off(x))b.append(el('span','tag','退会済み'));else if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>form(x);li.append(b);
       if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}return li})}));
   $('none').hidden=!!hit.length};
