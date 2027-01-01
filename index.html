@@ -20,7 +20,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html:has(dialog[open]){overflow:hidden}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "BIZ UDPGothic",-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "BIZ UDPGothic",-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 header{background:#7a0f34;color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,calc(50vw - 340px)) 9px;border-bottom:3px solid #0d7680}
 h1{margin:0;font-size:14px;font-weight:700;letter-spacing:.08em;display:flex;align-items:center;gap:10px}
 h1::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#ffe3dccc,#ffe3dc33)}
@@ -50,14 +50,16 @@ textarea{height:64px;padding-block:8px;resize:vertical}
 #none{padding:12px 0}
 #bk{margin-top:18px;padding-top:10px;border-top:1px solid var(--line)}#bk p{margin:4px 0 0;font-size:13px;color:var(--sub)}
 .hd{display:flex;align-items:center;gap:8px}.hd h2{margin-inline-end:auto}
-#add{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;translate:-50%;width:min(calc(100% - 32px),440px);min-height:48px;font-size:17px}
+/* マネーマネジメントと同じ、＋だけの丸いボタン */
+.fab.fab{position:fixed;right:max(16px,calc(50vw - 340px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:56px;height:56px;min-height:0;padding:0;border:0;border-radius:50%;box-shadow:0 3px 10px #0006}
+.fab::before,.fab::after{content:"";position:absolute;inset:0;margin:auto;width:22px;height:3px;border-radius:2px;background:#fff}.fab::after{rotate:90deg}
 dialog{width:100%;max-width:520px;margin:auto auto 0;max-height:94%;overflow:auto;overscroll-behavior:contain;border:0;border-radius:16px 16px 0 0;background:var(--bg);color:var(--ink);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
 dialog::backdrop{background:#0009}
 @media(min-width:600px){dialog{margin:auto;border-radius:16px}}
 dialog p{margin:6px 0}
 .err{color:var(--claret);font-weight:500}
 #ilist{margin:0;padding-inline-start:1.2em;overflow-wrap:anywhere}#file{height:auto;padding:12px}
-#toast{position:fixed;z-index:2;left:50%;translate:-50%;bottom:calc(66px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),440px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 8px 4px 16px;min-height:52px;border-radius:6px;background:var(--ink);color:var(--bg);border:0;margin:0;inset-block-start:auto;inset-inline-end:auto}
+#toast{position:fixed;z-index:2;left:50%;translate:-50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),440px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 8px 4px 16px;min-height:52px;border-radius:6px;background:var(--ink);color:var(--bg);border:0;margin:0;inset-block-start:auto;inset-inline-end:auto}
 #toast[popover]:not(:popover-open){display:none}
 #toast button{border:0;font-weight:700;flex:none}
 /* 一覧と、押して開く画面の文字は、マネーマネジメントの明細と同じ大きさ(14px、小さい字は11px)にそろえる */
@@ -116,7 +118,7 @@ input::-webkit-date-and-time-value{text-align:start}
 <section id="empty" hidden><h2>まだ登録がありません</h2><p>どのサービスに、どのIDやメールで登録したかを残せます。</p><p class="err">パスワードや暗証番号は書かないでください。</p></section>
 <section id="bk"><div class="hd"><h2>バックアップ</h2><button class="btn sm" id="exp">書き出す</button><button class="btn sm" id="imp">読み込む</button></div><p>登録した内容はこの端末の中だけにあります。アイコンを消すと登録も消えます。書き出したファイルは暗号化されないので、人に見られない場所に保存してください。</p><p id="last"></p></section>
 </main>
-<button class="btn main" id="add">アカウントを追加</button>
+<button class="btn main fab" id="add" aria-label="アカウントを追加"></button>
 
 <dialog id="dlg" class="pop" aria-labelledby="dt"><div class="sheet"><form id="f" novalidate autocomplete="off"><div class="eh"><div><button class="btn" type="button" id="cancel">やめる</button><h2 id="dt" tabindex="-1"></h2><button class="btn main">保存</button></div><p class="err" id="err" role="alert" hidden></p></div>
 <div class="card">
