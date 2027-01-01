@@ -41,8 +41,7 @@ textarea{height:64px;padding-block:8px;resize:vertical}
 .chips button{flex:none;height:40px;padding:0 13px;border:0;border-radius:10px;background:var(--field);color:inherit;font:inherit;font-size:14px;cursor:pointer}
 .chips [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
 .chips :focus-visible{outline-offset:-3px}
-.grp{margin:14px 0 0;padding-bottom:3px;font-size:13px;font-weight:700;color:var(--sub);border-bottom:1px solid var(--line)}
-#list ul{list-style:none;margin:0;padding:0}
+#list{list-style:none;margin:8px 0 0;padding:0}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:54px;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;line-height:1.3;text-align:start;cursor:pointer}
 .row span{overflow-wrap:anywhere}.row b,.row small{display:block}
 .tag{padding:2px 8px;border-radius:9px;font-size:12px;background:rgba(128,128,128,.16);white-space:nowrap}
@@ -63,11 +62,10 @@ dialog p{margin:6px 0}
 #toast[popover]:not(:popover-open){display:none}
 #toast button{border:0;font-weight:700;flex:none}
 /* 一覧と、押して開く画面の文字は、マネーマネジメントの明細と同じ大きさ(14px、小さい字は11px)にそろえる */
-.row{font-size:14px;line-height:1.25;min-height:44px;padding:5px 0}.row small,.tag{font-size:11px}.grp{font-size:14px;margin-top:10px}
+.row{font-size:14px;line-height:1.25;min-height:44px;padding:5px 0}.row small,.tag{font-size:11px}
 /* カテゴリの色(--k)。白い字を重ねても読める濃さの色だけを使う */
 .row b{font-weight:400}.row{padding-inline-start:8px}
-.grp{display:flex;border-bottom:0;padding-bottom:4px}.grp span{padding:1px 8px;border-radius:4px;background:var(--k);color:var(--t,#fff);font-size:12px;font-weight:700}
-#list{overflow-anchor:none}#list ul{border-top:1px solid var(--line)}
+#list{overflow-anchor:none}#list:not(:empty){border-top:1px solid var(--line)}
 #flt{margin-top:4px}#flt button{height:36px;padding:0 10px;border:0;border-radius:10px;background:var(--field);font-size:13px}#flt [aria-pressed=true]{background:var(--teal)}
 #flt i{display:inline-block;width:9px;height:9px;margin-inline-end:5px;border-radius:3px;background:var(--k)}#flt [aria-pressed=true] i{box-shadow:0 0 0 1.5px #fff}
 .top{display:flex;gap:8px}.top{align-items:center;gap:4px}#q{height:36px;padding:0 12px;border:0;border-radius:10px;font-size:14px}.top .btn{background:none;flex:none;min-height:36px;min-width:46px;padding:0 9px;border:0;border-radius:10px;font-size:13px}.top [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
@@ -93,19 +91,19 @@ dialog p{margin:6px 0}
 .fr .chips{grid-column:1/-1;margin:0;padding:0 12px 8px 0}.fr .chips button{height:34px;padding:0 11px;font-size:12px}.fr:not(.on) .chips{display:none}
 .note{margin:-6px 0 12px 12px!important;font-size:11px;color:var(--sub)}
 :is(#del,#cdel){min-height:40px;margin:0;border:0;color:var(--claret);font-size:12px}
-/* カテゴリ2の札。マネーマネジメントと同じく、色をうすくして目立たせない */
-#list .row b{display:inline}.k2{display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:9px;background:color-mix(in srgb,var(--k) 20%,transparent);color:inherit;font-size:11px;font-style:normal;font-weight:400;line-height:1.35}
+/* カテゴリの札(.kc)とカテゴリ2の札(.k2)。マネーマネジメントと同じく、カテゴリは四角い色付き、カテゴリ2は丸くてうすい色 */
+#list .row b{display:inline}.kc{display:inline-block;padding:0 5px;border-radius:4px;background:var(--k);color:var(--t,#fff);font-weight:500;line-height:1.35}.k2{display:inline-block;padding:0 6px;border-radius:9px;background:color-mix(in srgb,var(--k) 20%,transparent);color:inherit;font-size:11px;font-style:normal;font-weight:400;line-height:1.35}
 /* 詳細を出しているときの、一覧の中の項目 */
 .dt{display:grid;grid-template-columns:51px minmax(0,1fr);gap:0 8px;margin-top:2px;font-size:11px;line-height:1.4}.dt i{font-style:normal;font-size:10px;color:var(--sub);white-space:nowrap}.dt span{white-space:pre-wrap}.dt .w{color:var(--claret);font-weight:700}.off .dt i{color:inherit}
-/* パスワードの場所。IDの右に置き、入りきらなければ次の行へ送る。Bitwardenにあるものは名前の前に鍵の印(.key) */
-#list .sub{display:flex;flex-wrap:wrap;gap:0 10px}.pw{color:var(--ink)}.off .pw{color:inherit}
+/* 名前の下の段。カテゴリ、カテゴリ2、パスワードの場所の順に並べ、入りきらなければ次の行へ送る。IDとメールは詳細のときだけ出す。Bitwardenにあるものは名前の前に鍵の印(.key) */
+#list .sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;margin-top:2px}.pw{color:var(--ink)}.off .pw{color:inherit}
 .key{display:inline-block;margin-inline-end:4px;font-size:.85em}.off .key{filter:grayscale(1)}
 /* 一覧の文字は、ほかの画面より一回り小さくする */
-#list .row{font-size:13px;min-height:40px;padding-block:4px}#list :is(.row small,.tag,.k2){font-size:10px}#list .grp{margin-top:8px}#list .grp span{font-size:11px}#list .go{font-size:12px;min-height:40px}
+#list .row{font-size:13px;min-height:40px;padding-block:4px}#list :is(.row small,.tag,.k2,.kc){font-size:10px}#list .go{font-size:12px;min-height:40px}
 /* 退会したもの。灰色にして取り消し線を引く */
-.off{--k:var(--gone)!important}.off :is(.row,.row small,.go){color:var(--gone)}.off :is(.row b,.row small){text-decoration:line-through}
+.off{--k:var(--gone)!important}.off :is(.row,.row small,.go){color:var(--gone)}.off :is(.row b,.pw){text-decoration:line-through}
 input::-webkit-date-and-time-value{text-align:start}
-.off .k2{background:none;color:var(--gone);box-shadow:inset 0 0 0 1px}
+.off :is(.k2,.kc){background:none;color:var(--gone);box-shadow:inset 0 0 0 1px}
 /* ボタンは枠を付けず、薄い背景だけにする。カードの上では、地の色を背景にして見分ける */
 :is(#bk,#cte) .btn{min-height:36px;font-size:13px}.fr .chips button:not([aria-pressed=true]){background:var(--bg)}:is(#del,#cdel,#toast .btn){background:none}/* カテゴリの編集。マネーマネジメントと同じ作り */
 #cte{display:flex;justify-content:flex-end;gap:8px;margin:12px 0 0}
@@ -122,7 +120,7 @@ input::-webkit-date-and-time-value{text-align:start}
 <section id="has" hidden>
 <div id="bar"><div class="top"><input id="q" type="search" aria-label="探す" placeholder="名前・IDで探す" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" id="full" aria-pressed="false">詳細</button></div>
 <div class="chips" id="flt" role="group" aria-label="しぼりこみ"></div></div>
-<div id="list"></div><p id="none" role="status" hidden>あてはまる登録はありません。</p><p id="cte"><button class="btn sm" id="gbtn">カテゴリを編集</button><button class="btn sm" id="gbtn2">カテゴリ2を編集</button></p></section>
+<ul id="list"></ul><p id="none" role="status" hidden>あてはまる登録はありません。</p><p id="cte"><button class="btn sm" id="gbtn">カテゴリを編集</button><button class="btn sm" id="gbtn2">カテゴリ2を編集</button></p></section>
 <section id="empty" hidden><h2>まだ登録がありません</h2><p>どのサービスに、どのIDやメールで登録したかを残せます。</p><p class="err">パスワードや暗証番号は書かないでください。</p></section>
 <section id="bk"><div class="hd"><h2>バックアップ</h2><button class="btn sm" id="exp">書き出す</button><button class="btn sm" id="imp">読み込む</button></div><p>登録した内容はこの端末の中だけにあります。アイコンを消すと登録も消えます。書き出したファイルは暗号化されないので、人に見られない場所に保存してください。</p><p id="last"></p></section>
 </main>
@@ -240,7 +238,7 @@ if(!$('toast').showPopover)$('toast').hidden=true;
 // ---- 一覧 ----
 // カテゴリの中は、カテゴリ2、名前の順。カテゴリ2がないものはその後、退会したものは最後
 const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
-// パスワードの場所に「Bitwarden」とあるものは、名前の前に鍵の印を付ける。一覧では、それ以外の場所だけを文字で出す
+// パスワードの場所に「Bitwarden」とあるものは、名前の前に鍵の印を付ける。簡単な一覧では、それ以外の場所だけを文字で出す
 const bw=x=>/bitwarden|ビットウォーデン/i.test(x.hint.normalize('NFKC'));
 const key=()=>{const k=el('span','key','🔑');k.setAttribute('role','img');k.setAttribute('aria-label','Bitwardenに登録済み');return k};
 // 詳細を出すときの中身。入っている項目だけを並べる。ログインページは「開く」があるので出さない
@@ -259,11 +257,9 @@ const draw=()=>{
   $('flt').replaceChildren(...F.map(([k,t,n],i)=>{const b=chip(t+' '+n,k===filt,()=>{filt=k;draw();head();$('flt').children[i]?.focus()});if(cats.some(c=>c.name===k))b.prepend(tint(el('i'),k));return b}));$('flt').scrollLeft=sx;
   const r2=new Map(list2().map((c,i)=>[c.name,i])),w=norm($('q').value).split(/\s+/).filter(Boolean);
   const hit=items.filter(x=>(!filt||(filt==='\n!'?weak(x):filt==='\nx'?off(x):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
-  $('list').replaceChildren(...cats.flatMap(({name:c})=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||r2.get(a.cat2)-r2.get(b.cat2)||a.name.localeCompare(b.name,'ja'));if(!g.length)return[];
-    const ul=el('ul');for(const x of g){const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));if(bw(x))s.append(key());s.append(el('b','',x.name));if(x.cat2)s.append(tag2(x.cat2));const who=x.uid||x.mail;if(full)s.append(more(x));else if(who||x.hint){const m=el('small','sub'),h=bw(x)?'':x.hint;if(who)m.append(el('span','',who));if(h)m.append(el('span','pw',h));s.append(m)}b.append(s);
+  $('list').replaceChildren(...cats.flatMap(({name:c})=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||r2.get(a.cat2)-r2.get(b.cat2)||a.name.localeCompare(b.name,'ja'));return g.map(x=>{const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));if(bw(x))s.append(key());s.append(el('b','',x.name));const m=el('small','sub');m.append(el('span','kc',c));if(x.cat2)m.append(tag2(x.cat2));if(!full&&x.hint&&!bw(x))m.append(el('span','pw',x.hint));s.append(m);if(full)s.append(more(x));b.append(s);
       if(full);else if(off(x))b.append(el('span','tag','退会済み'));else if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>form(x);li.append(b);
-      if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}ul.append(li)}
-    const h=tint(el('h2','grp'),c);h.append(el('span','',c));return[h,ul]}));
+      if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}return li})}));
   $('none').hidden=!!hit.length};
 // しぼりこみを変えたら、一覧の先頭から見せる
 const head=()=>{const d=$('list').getBoundingClientRect().top-$('bar').getBoundingClientRect().bottom;if(d<0)scrollBy(0,d)};
