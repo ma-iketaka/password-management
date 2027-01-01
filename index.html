@@ -102,7 +102,7 @@ dialog p{margin:6px 0}
 #list .sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;margin-top:2px}.pw{color:var(--ink)}.off .pw{color:inherit}
 .key{display:inline-block;margin-inline-end:4px;font-size:.85em}.off .key{filter:grayscale(1)}
 /* パスワードのパターンの札。カテゴリの四角い札と見分けるため、丸くする */
-.pt{display:inline-grid;place-items:center;flex:none;width:15px;height:15px;border-radius:50%;background:var(--k);color:var(--t);font-size:10px;font-weight:700;line-height:1}#flt .pt,#pl .pt{width:20px;height:20px;font-size:12px}#flt .pt{margin-inline-end:5px}#flt [aria-pressed=true] .pt{box-shadow:0 0 0 1.5px #fff}
+.pt{display:inline-grid;place-items:center;flex:none;width:15px;height:15px;border-radius:50%;background:var(--k);color:var(--t);font-size:10px;font-weight:700;line-height:1}#pk{padding-inline-end:12px}:is(#flt,#pl,#pk) .pt{width:20px;height:20px;font-size:12px}#flt .pt{margin-inline-end:5px}#flt [aria-pressed=true] .pt{box-shadow:0 0 0 1.5px #fff}
 /* サイトのアイコン。取れるまでと、取れないサイトは頭文字を出す */
 .ico{display:inline-grid;place-items:center;width:16px;height:16px;margin-inline-end:5px;border-radius:4px;overflow:hidden;vertical-align:top;background:rgba(128,128,128,.22);color:var(--sub);font-size:10px;line-height:1}.ico img{display:block;width:16px;height:16px;object-fit:contain;background:#fff}.ico .wait{position:absolute;opacity:0}.off .ico{filter:grayscale(1);opacity:.6}
 /* 一覧の文字は、ほかの画面より一回り小さくする */
@@ -144,7 +144,7 @@ input::-webkit-date-and-time-value{text-align:start}
 <div class="fr"><label for="mail">登録メール</label><input id="mail" type="email" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="cp" type="button" hidden>コピー</button><div class="chips" id="ms" role="group" aria-label="使ったことのあるメール"></div></div>
 <div class="fr"><label for="url">ログインページ</label><input id="url" type="url" inputmode="url" maxlength="2000" autocomplete="off" autocapitalize="off" placeholder="https://"></div>
 <div class="fr"><label for="tfa">2段階認証</label><select id="tfa"></select></div>
-<div class="fr"><label for="pat">パターン</label><select id="pat" aria-describedby="hn"></select></div>
+<div class="fr"><label for="pat">パターン</label><select id="pat" aria-describedby="hn"></select><span id="pk" aria-hidden="true"></span></div>
 <div class="fr"><label for="hint">パスワードの場所</label><input id="hint" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hn"><span id="hk" role="status"></span><div class="chips" id="hs" role="group" aria-label="場所の候補"></div></div>
 </div>
 <p class="note" id="hn">パターンは記号だけを残します。パスワードそのものは書かないでください。「Bitwarden」を選ぶと、一覧の名前の前に🔑が付きます。</p>
@@ -322,6 +322,8 @@ const fail=(t,e)=>{$('err').textContent=t;$('err').hidden=!t;e?.focus()};
 // 開いたときの内容。後ろを押して閉じるときに、書きかけがないかを比べる
 let was='';const vals=()=>JSON.stringify(FIELDS.map(k=>$(k).value));
 // 一覧で鍵の印が付く内容のときは、入力欄の右にも🔑を出す
+// 選んだパターンの色の丸を、欄の右に出す
+const pkey=()=>{const t=$('pat').value;$('pk').replaceChildren(...PCOL[t]?[ptag(t)]:[])};$('pat').onchange=pkey;
 const hkey=()=>{$('hk').replaceChildren(...bw({hint:$('hint').value})?[key()]:[])};$('hint').oninput=hkey;
 const form=x=>{edit=x?.id||null;fail('');$('pat').replaceChildren(new Option('未設定',''),...PATS.map(t=>new Option(t+(pats[t]?'('+pats[t]+')':''),t)),new Option('パターンなし',NP));$('cat').replaceChildren(...cats.map(c=>new Option(c.name,c.name)));$('dt').textContent=x?'アカウントを編集':'アカウントを追加';
   for(const k of FIELDS)$(k).value=x?x[k]:k==='cat'?(cats.some(c=>c.name===filt)?filt:cats[0].name):'';
@@ -329,7 +331,7 @@ const form=x=>{edit=x?.id||null;fail('');$('pat').replaceChildren(new Option('�
   const top=used('mail').slice(0,5);
   $('cs').replaceChildren(...[...new Set([...used('cat2'),...cats2?cats2.map(c=>c.name):K2])].map(t=>chip(t,null,()=>$('cat2').value=t)));
   $('ms').hidden=!top.length;$('ms').replaceChildren(...top.map(t=>chip(t,null,()=>{$('mail').value=t;CP.forEach(f=>f())})));
-  $('hs').replaceChildren(...HINTS.map(t=>chip((t==='Bitwarden'?'🔑 ':'')+t,null,()=>{$('hint').value=t;hkey()})));hkey();
+  $('hs').replaceChildren(...HINTS.map(t=>chip((t==='Bitwarden'?'🔑 ':'')+t,null,()=>{$('hint').value=t;hkey()})));hkey();pkey();
   $('del').hidden=!x;near();CP.forEach(f=>f());was=vals();open('dlg','dt')};
 // 候補は、いま入力している項目のものだけ出す。ボタンを押したときに位置がずれないよう、次の項目に移るまでは閉じない
 const near=r=>{for(const e of $('f').querySelectorAll('.fr'))e.classList.toggle('on',e===r)};
