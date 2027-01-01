@@ -105,6 +105,8 @@ body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view 
 /* パスワードの場所。IDの右に置き、入りきらなければ次の行へ送る。Bitwardenにあるものは名前の前に鍵の印(.key) */
 #list .sub{display:flex;flex-wrap:wrap;gap:0 10px}.pw{color:var(--ink)}.off .pw{color:inherit}
 .key{display:inline-block;margin-inline-end:4px;font-size:.85em}.off .key{filter:grayscale(1)}
+/* 一覧の文字は、ほかの画面より一回り小さくする */
+#list .row{font-size:13px;min-height:40px;padding-block:4px}#list :is(.row small,.tag,.k2){font-size:10px}#list .grp{margin-top:8px}#list .grp span{font-size:11px}#list .go{font-size:12px;min-height:40px}
 /* 退会したもの。灰色にして取り消し線を引く */
 .off{--k:var(--gone)!important}.off :is(.row,.row small,.go),#vt.off{color:var(--gone)}.off :is(.row b,.row small),#vt.off{text-decoration:line-through}
 input::-webkit-date-and-time-value{text-align:start}
