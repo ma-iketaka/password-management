@@ -116,7 +116,7 @@ input::-webkit-date-and-time-value{text-align:start}
 #glist button{min-height:42px;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}#glist :focus-visible{outline-offset:-3px;border-radius:8px}#glist [data-m]{color:var(--sub)}#glist button:disabled{opacity:.25}
 #glist .g{display:flex;align-items:center;gap:10px;padding:4px 0 4px 12px;text-align:start;overflow-wrap:anywhere}#glist .g span{flex:1}#glist .g small{flex:none;font-size:11px}#glist .g i{flex:none;width:16px;height:16px;border-radius:4px;background:var(--k)}
 .sheet:has(>.fl){padding-bottom:0}.fl{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}.fl .fab{position:relative;inset:auto;pointer-events:auto}
-.cs{padding:10px 12px}:is(#csl,#cinl){font-size:12px;color:var(--sub)}#cin{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0 0;padding:0}#cin li{padding:2px 8px;border-radius:6px;background:var(--bg);line-height:1.5;overflow-wrap:anywhere}#cin .off{color:var(--gone);text-decoration:line-through}#csw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}#csw button{height:36px;border:2px solid transparent;border-radius:6px;background:var(--k) content-box;padding:3px;cursor:pointer}#csw [aria-pressed=true]{border-color:var(--ink)}.cs+.fr{border-top:1px solid var(--line)}#ccol{padding:8px 12px 8px 10px}
+.cs{padding:10px 12px}:is(#csl,#cinl){font-size:12px;color:var(--sub)}#cin{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0 0;padding:0}#cin button{display:flex;align-items:center;gap:6px;min-height:34px;padding:3px 9px;border:0;border-radius:8px;background:var(--bg);color:inherit;font:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer}#cin .kc{flex:none;font-size:10px}#cin .off{color:var(--gone)}#cin .off button>:first-child{text-decoration:line-through}#csw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}#csw button{height:36px;border:2px solid transparent;border-radius:6px;background:var(--k) content-box;padding:3px;cursor:pointer}#csw [aria-pressed=true]{border-color:var(--ink)}.cs+.fr{border-top:1px solid var(--line)}#ccol{padding:8px 12px 8px 10px}
 </style></head><body>
 <header><h1>パスワード管理台帳</h1></header>
 <main>
@@ -235,9 +235,12 @@ const load=()=>{try{items=now();ready=true;$('add').hidden=false;say(store?'':'�
 
 // ---- お知らせ ----
 let tm;
-const toast=(t,undo)=>{clearTimeout(tm);const p=$('toast');$('tt').textContent=t;$('undo').hidden=!undo;$('undo').onclick=()=>{shut();try{write(...undo)}catch{toast('元に戻せませんでした')}};
+const toast=(t,undo)=>{clearTimeout(tm);const p=$('toast');$('tt').textContent=t;$('undo').hidden=!undo;$('undo').onclick=()=>{shut();try{write(...undo);crefr()}catch{toast('元に戻せませんでした')}};
   // 開いている画面の上にも出るよう、出し直す
-  if(p.showPopover){shut();p.showPopover()}else p.hidden=false;tm=setTimeout(shut,undo?8000:3000)};
+  if(p.showPopover){shut();seat();p.showPopover()}else p.hidden=false;tm=setTimeout(shut,undo?8000:3000)};
+// 開いている画面の外にあるボタンは押せないので、いちばん上の画面の中に移す。その画面が閉じたら、出したまま外へ移す
+const seat=()=>{const o=[...document.querySelectorAll('dialog[open]')];($('dlg').open?$('dlg'):o.pop()||document.body).append($('toast'))};
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()=>{const p=$('toast');if(!p.showPopover||!d.contains(p))return;const o=p.matches(':popover-open');seat();if(o)p.showPopover()});
 const shut=()=>{const p=$('toast');if(p.hidePopover){try{p.hidePopover()}catch{}}else p.hidden=true};
 if(!$('toast').showPopover)$('toast').hidden=true;
 
@@ -351,12 +354,15 @@ const gdraw=()=>{$('glist').replaceChildren(...G.list().map((c,i,l)=>{const li=e
 const gmove=(n,m)=>{try{const o=now(),l=[...G.list(o)],i=l.findIndex(c=>c.name===n);if(i<0||!l[i+m])return gdraw();[l[i],l[i+m]]=[l[i+m],l[i]];G.put(o,l);gdraw();const b=[...$('glist').children[i+m].querySelectorAll('[data-m]')];(b.find(x=>+x.dataset.m===m&&!x.disabled)||b.find(x=>!x.disabled))?.focus()}catch{toast('保存できませんでした')}};
 const csel=v=>{$('ccol').value=v;$('csw').replaceChildren(...PAL.map((c,i)=>{const b=el('button');b.type='button';b.style.setProperty('--k',c);b.setAttribute('aria-label','色'+(i+1));b.setAttribute('aria-pressed',c===v);b.onclick=()=>{csel(c);$('csw').children[i].focus()};return b}))};
 const cfail=(t,e)=>{$('cerr').textContent=t;$('cerr').hidden=!t;e?.focus()};
+// このカテゴリに入っている登録の名前。押すと、その登録の編集画面を上に開く。退会したものは最後に、取り消し線で出す
+const cins=()=>{const L=ced?items.filter(x=>x[G.f]===ced).sort((a,b)=>off(a)-off(b)||a.name.localeCompare(b.name,'ja')):[];
+  $('cinb').hidden=!ced;$('cmvb').hidden=!L.length;$('cinl').textContent=L.length?'登録されているもの '+L.length+'件(押すと編集できます)':'登録されているものはありません';$('cin').hidden=!L.length;
+  $('cin').replaceChildren(...L.map(x=>{const li=el('li',off(x)?'off':''),b=el('button');b.type='button';b.append(el('span','',x.name));if(G===G2)b.append(tint(el('span','kc',x.cat),x.cat));b.onclick=()=>form(x);li.append(b);return li}))};
+// 登録を変えたり消したりしたら、下に開いているカテゴリの画面の件数と名前も合わせる
+const crefr=()=>{if($('gdlg').open)gdraw();if($('cedlg').open)cins()};$('dlg').addEventListener('close',crefr);
 const copen=c=>{ced=c?.name||null;cfail('');$('cet').textContent=G.t+(c?'を編集':'を追加');$('cnm').value=ced||'';csel(c?c.color:PAL.find(p=>!G.list().some(x=>x.color===p))||PAL[0]);
-  
-  // このカテゴリに入っている登録の名前。退会したものは最後に、取り消し線で出す
-  const L=c?items.filter(x=>x[G.f]===ced).sort((a,b)=>off(a)-off(b)||a.name.localeCompare(b.name,'ja')):[];
-  $('cinb').hidden=!c;$('cinl').textContent=L.length?'登録されているもの '+L.length+'件':'登録されているものはありません';$('cin').hidden=!L.length;$('cin').replaceChildren(...L.map(x=>el('li',off(x)?'off':'',x.name)));
-  $('cdb').hidden=!c;$('cmvb').hidden=!c||!cn(ced);$('cmv').replaceChildren(new Option('選んでください',''),...(G===G2?[new Option('なし(空欄にする)','\n')]:[]),...G.list().filter(x=>x.name!==ced).map(x=>new Option(x.name,x.name)));cwas=cval();open('cedlg','cet')};
+  cins();
+  $('cdb').hidden=!c;$('cmv').replaceChildren(new Option('選んでください',''),...(G===G2?[new Option('なし(空欄にする)','\n')]:[]),...G.list().filter(x=>x.name!==ced).map(x=>new Option(x.name,x.name)));cwas=cval();open('cedlg','cet')};
 const gopen=g=>{G=g;$('gt').textContent=g.t+'を編集';gdraw();open('gdlg','gt')};$('gbtn').onclick=()=>gopen(G1);$('gbtn2').onclick=()=>gopen(G2);$('gcl').onclick=()=>$('gdlg').close();$('gadd').onclick=()=>copen();$('ccol').oninput=()=>csel($('ccol').value);$('cecl').onclick=()=>$('cedlg').close();
 back($('gdlg'),()=>true);back($('cedlg'),()=>cval()===cwas||lose());
 // 名前を変えたら、そのカテゴリの登録も一緒に直す
