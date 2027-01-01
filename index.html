@@ -80,6 +80,8 @@ dialog p{margin:6px 0}
 .pop{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border-radius:0;background:none;overflow:hidden;cursor:pointer}.pop[open]{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 .sheet{width:100%;max-width:520px;max-height:calc(100% - 64px - env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain;cursor:auto;border-radius:16px 16px 0 0;background:var(--bg);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
 @media(min-width:600px){.pop[open]{justify-content:center}.sheet{border-radius:16px}}
+/* 下へなぞって閉じられることを示す、上の短い線 */
+.eh::before,dialog:not(.pop)::before{content:"";position:absolute;top:4px;left:50%;translate:-50%;width:36px;height:4px;border-radius:2px;background:var(--sub);opacity:.4}
 /* 編集画面。3つのまとまりに分け、項目名を左、入力を右に置く。やめると保存は上に残す。候補(.chips)は、押した項目のものだけ出す */
 :is(#dlg,#gdlg,#cedlg) .sheet{font-size:12px;padding-top:0}
 .eh{position:sticky;top:0;z-index:1;margin:0 -16px;padding:8px 16px;background:var(--bg)}.eh>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.eh h2{font-size:14px}.eh .btn{min-height:40px;padding:4px 14px;font-size:13px;justify-self:start}.eh .main{justify-self:end}.eh .btn:not(.main){background:none;padding-inline:0 14px}.eh .err{margin:6px 0 0;font-size:12px}
@@ -311,9 +313,24 @@ const near=r=>{for(const e of $('f').querySelectorAll('.fr'))e.classList.toggle(
 $('f').addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea'))near(e.target.closest('.fr'))});
 $('f').addEventListener('mousedown',e=>{if(e.target.closest('.chips'))e.preventDefault()});
 $('add').onclick=()=>form();$('cancel').onclick=()=>$('dlg').close();
-// 後ろの暗いところを押したら閉じる。中から外へなぞっただけのときは閉じない
-const back=(d,f)=>{let inn=false;d.addEventListener('pointerdown',e=>{inn=e.target!==d});d.addEventListener('click',e=>{if(e.target===d&&!inn)f()})};
-back($('dlg'),()=>{if(vals()===was||confirm('変更を保存していません。保存せずに閉じますか?'))$('dlg').close()});
+// 後ろの暗いところを押すか、下へなぞったら閉じる。canが、閉じてよいかを答える
+// 押して閉じるほうは、中から外へなぞっただけのときは閉じない
+const back=(d,can)=>{let inn=false;d.addEventListener('pointerdown',e=>{inn=e.target!==d});d.addEventListener('click',e=>{if(d.classList.contains('pop')&&e.target===d&&!inn&&can())d.close()});
+  const s=d.querySelector('.sheet')||d,slow=matchMedia('(prefers-reduced-motion:reduce)');let x0,y0,t0,dy=0,on=null,tm=0;
+  const put=(v,go)=>{s.style.transition=go&&!slow.matches?'transform .18s ease-out':'';s.style.transform=v?`translateY(${v}px)`:''};
+  d.addEventListener('close',()=>{clearTimeout(tm);tm=0;on=false;put(0)});
+  d.addEventListener('touchstart',e=>{if(tm)return;if(e.touches.length>1){if(on)put(0,true);on=false;return}const t=e.touches[0],q=e.target;x0=t.clientX;y0=t.clientY;t0=e.timeStamp;dy=0;
+    // 中身を途中まで送っているときは、上の見出しからなぞったときだけ。文字が長いメモの中も、先頭にいるときだけ
+    on=s.contains(q)&&(s.scrollTop<=0||q.closest('.eh'))&&!(q.matches('textarea')&&q.scrollTop>0)?null:false},{passive:true});
+  d.addEventListener('touchmove',e=>{if(on===false||tm)return;const t=e.touches[0],x=t.clientX-x0;dy=t.clientY-y0;
+    if(on===null){if(Math.max(Math.abs(x),Math.abs(dy))<4)return;on=dy>Math.abs(x);if(!on)return}
+    if(e.cancelable)e.preventDefault();put(Math.max(0,dy))},{passive:false});
+  d.addEventListener('touchcancel',()=>{if(on&&!tm)put(0,true);on=false});
+  // 120pxか高さの3分の1を超えるか、すばやくなぞったら閉じる。足りなければ元の位置に戻す
+  d.addEventListener('touchend',e=>{if(!on||tm)return;on=false;const h=s.offsetHeight;if(!(dy>Math.min(120,h/3)||dy>40&&dy/(e.timeStamp-t0)>.5)||!can())return put(0,true);
+    if(slow.matches)return d.close();put(h,true);tm=setTimeout(()=>d.close(),180)})};
+const lose=()=>confirm('変更を保存していません。保存せずに閉じますか?');
+back($('dlg'),()=>vals()===was||lose());for(const i of['idlg','bdlg'])back($(i),()=>true);
 $('f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(FIELDS.map(k=>[k,$(k).value]));
   if(!v.name.trim())return fail('サービス名を入れてください。',$('name'));
   if(link(v.url)===null)return fail('ログインページは https:// で始まる形で入れてください。',$('url'));
@@ -336,7 +353,7 @@ const cfail=(t,e)=>{$('cerr').textContent=t;$('cerr').hidden=!t;e?.focus()};
 const copen=c=>{ced=c?.name||null;cfail('');$('cet').textContent=G.t+(c?'を編集':'を追加');$('cnm').value=ced||'';csel(c?c.color:PAL.find(p=>!G.list().some(x=>x.color===p))||PAL[0]);
   $('cdb').hidden=!c;$('cmvb').hidden=!c||!cn(ced);$('cmv').replaceChildren(new Option('選んでください',''),...(G===G2?[new Option('なし(空欄にする)','\n')]:[]),...G.list().filter(x=>x.name!==ced).map(x=>new Option(x.name,x.name)));cwas=cval();open('cedlg','cet')};
 const gopen=g=>{G=g;$('gt').textContent=g.t+'を編集';gdraw();open('gdlg','gt')};$('gbtn').onclick=()=>gopen(G1);$('gbtn2').onclick=()=>gopen(G2);$('gcl').onclick=()=>$('gdlg').close();$('gadd').onclick=()=>copen();$('ccol').oninput=()=>csel($('ccol').value);$('cecl').onclick=()=>$('cedlg').close();
-back($('gdlg'),()=>$('gdlg').close());back($('cedlg'),()=>{if(cval()===cwas||confirm('変更を保存していません。保存せずに閉じますか?'))$('cedlg').close()});
+back($('gdlg'),()=>true);back($('cedlg'),()=>cval()===cwas||lose());
 // 名前を変えたら、そのカテゴリの登録も一緒に直す
 $('cef').onsubmit=e=>{e.preventDefault();const name=nm($('cnm').value),color=$('ccol').value;if(!name)return cfail('名前を入れてください。',$('cnm'));
   try{const o=now(),l=G.list(o);if(name!==ced&&l.some(c=>c.name===name))return cfail('同じ名前があります。別の名前にしてください。',$('cnm'));
