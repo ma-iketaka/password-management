@@ -98,7 +98,7 @@ dialog p{margin:6px 0}
 #list .row b{display:inline}.kc{display:inline-block;padding:0 5px;border-radius:4px;background:var(--k);color:var(--t,#fff);font-weight:500;line-height:1.35}.k2{display:inline-block;padding:0 6px;border-radius:9px;background:color-mix(in srgb,var(--k) 20%,transparent);color:inherit;font-size:11px;font-style:normal;font-weight:400;line-height:1.35}
 /* 詳細を出しているときの、一覧の中の項目 */
 .dt{display:grid;grid-template-columns:51px minmax(0,1fr);gap:0 8px;margin-top:2px;font-size:11px;line-height:1.4}.dt i{font-style:normal;font-size:10px;color:var(--sub);white-space:nowrap}.dt span{white-space:pre-wrap}.dt .w{color:var(--claret);font-weight:700}.off .dt i{color:inherit}
-/* 名前の下の段。カテゴリ、カテゴリ2、パターン、パスワードの場所の順に並べ、入りきらなければ次の行へ送る。IDとメールは詳細のときだけ出す。Bitwardenにあるものは名前の前に鍵の印(.key) */
+/* 名前の下の段。カテゴリ、カテゴリ2、パターン、パスワードの場所の順に並べ、入りきらなければ次の行へ送る。IDとメールは詳細のときだけ出す。Bitwardenにあるものは、パスワードの場所の前に鍵の印(.key) */
 #list .sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;margin-top:2px}.pw{color:var(--ink)}.off .pw{color:inherit}
 .key{display:inline-block;margin-inline-end:4px;font-size:.85em}.off .key{filter:grayscale(1)}
 /* パスワードのパターンの札。カテゴリの四角い札と見分けるため、丸くする */
@@ -151,7 +151,7 @@ input::-webkit-date-and-time-value{margin:0;height:42px;line-height:42px;text-al
 <div class="fr"><label for="pat">パターン</label><select id="pat" aria-describedby="hn"></select><span id="pk" aria-hidden="true"></span></div>
 <div class="fr"><label for="hint">パスワードの場所</label><input id="hint" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hn"><span id="hk" role="status"></span><div class="chips" id="hs" role="group" aria-label="場所の候補"></div></div>
 </div>
-<p class="note" id="hn">パターンは記号だけを残します。パスワードそのものは書かないでください。「Bitwarden」を選ぶと、一覧の名前の前に🔑が付きます。</p>
+<p class="note" id="hn">パターンは記号だけを残します。パスワードそのものは書かないでください。「Bitwarden」を選ぶと、一覧にも🔑が付きます。</p>
 <div class="card">
 <div class="fr"><label for="since">更新日</label><input id="since" type="date"></div>
 <div class="fr"><label for="left">退会日</label><input id="left" type="date"></div>
@@ -269,9 +269,10 @@ if(!$('toast').showPopover)$('toast').hidden=true;
 // ---- 一覧 ----
 // カテゴリの中は、カテゴリ2、名前の順。カテゴリ2がないものはその後、退会したものは最後
 const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
-// パスワードの場所に「Bitwarden」とあるものは、名前の前に鍵の印を付ける。簡単な一覧では、それ以外の場所だけを文字で出す
+// パスワードの場所に「Bitwarden」とあるものは、その文字の前に鍵の印を付ける
 const bw=x=>/bitwarden|ビットウォーデン/i.test(x.hint.normalize('NFKC'));
 const key=()=>{const k=el('span','key','🔑');k.setAttribute('role','img');k.setAttribute('aria-label','Bitwardenに登録済み');return k};
+const place=(x,c)=>{const e=el('span',c,x.hint);if(bw(x)){const k=el('span','key','🔑');k.setAttribute('aria-hidden','true');e.prepend(k)}return e};
 // サイトのアイコン。まずそのサイト自身から取り、取れなかったものだけGoogleのサービスに頼む(伝わるのはサイトのホスト名だけ)
 // ログイン用のホストに無いことも多いので、1つ上の www も見る。Googleは見つからないと16pxの地球の絵を返すので、それは使わない。見つかった場所は、開いている間だけ覚える
 const ICO=new Map,IEL=new Map;
@@ -291,7 +292,7 @@ const mkico=x=>{const e=el('span','ico',[...x.name][0]);e.setAttribute('aria-hid
 // 詳細を出すときの中身。入っている項目だけを並べる。ログインページは「開く」があるので出さない
 const more=x=>{const d=el('span','dt'),L=x.uid&&x.uid===x.mail?[['ID・メール',x.uid]]:[['ID',x.uid],['メール',x.mail]];
   L.push(['2段階認証',x.tfa&&tname(x.tfa),x.tfa==='none'&&!off(x)?'w':''],['パスワード',x.hint],['更新日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]);
-  for(const[n,v,c]of L)if(v)d.append(el('i','',n),el('span',c,v));return d};
+  for(const[n,v,c]of L)if(v)d.append(el('i','',n),n==='パスワード'?place(x,''):el('span',c,v));return d};
 const draw=()=>{
   $('full').setAttribute('aria-pressed',full);
   $('has').hidden=!items.length;$('empty').hidden=!!items.length;
@@ -307,7 +308,7 @@ const draw=()=>{
   $('flt').replaceChildren(...F.map(([k,t,n],i)=>{const p=k.startsWith('\np')&&PCOL[t],b=chip(p?String(n):t+' '+n,k===filt,()=>{filt=k;draw();head();$('flt').children[i]?.focus()});if(cats.some(c=>c.name===k))b.prepend(tint(el('i'),k));if(p){b.prepend(ptag(t));b.setAttribute('aria-label','パターン'+t+' '+n+'件')}return b}));$('flt').scrollLeft=sx;
   const r2=new Map(list2().map((c,i)=>[c.name,i])),w=norm($('q').value).split(/\s+/).filter(Boolean);
   const hit=items.filter(x=>(!filt||(filt==='\n!'?weak(x):filt==='\nx'?off(x):filt==='\nn'?nopat(x):filt.startsWith('\np')?x.pat===filt.slice(2):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.pat&&'パターン'+(x.pat===NP?'なし':x.pat),x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
-  $('list').replaceChildren(...cats.flatMap(({name:c})=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||r2.get(a.cat2)-r2.get(b.cat2)||a.name.localeCompare(b.name,'ja'));return g.map(x=>{const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));if(bw(x))s.append(key());s.append(icon(x),el('b','',x.name));const m=el('small','sub');m.append(el('span','kc',c));if(x.cat2)m.append(tag2(x.cat2));if(x.pat&&x.pat!==NP)m.append(phint(x.pat));if(!full&&x.hint){const w=!bw(x)?x.hint:x.hint.includes('パスキーのみ')?'パスキーのみ':'';if(w)m.append(el('span','pw',w))}s.append(m);if(full)s.append(more(x));b.append(s);
+  $('list').replaceChildren(...cats.flatMap(({name:c})=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||r2.get(a.cat2)-r2.get(b.cat2)||a.name.localeCompare(b.name,'ja'));return g.map(x=>{const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));s.append(icon(x),el('b','',x.name));const m=el('small','sub');m.append(el('span','kc',c));if(x.cat2)m.append(tag2(x.cat2));if(x.pat&&x.pat!==NP)m.append(phint(x.pat));if(!full&&x.hint)m.append(place(x,'pw'));s.append(m);if(full)s.append(more(x));b.append(s);
       if(full);else if(off(x))b.append(el('span','tag','退会済み'));else if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>form(x);li.append(b);
       if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}return li})}));
   $('none').hidden=!!hit.length};
