@@ -27,7 +27,7 @@ h1::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#ffe3dcc
 main{max-width:712px;margin:auto;padding:10px 16px}
 h2{margin:0;font-size:16px;font-weight:700}h2:focus{outline:none}
 small{font-size:13px;color:var(--sub)}
-.btn{min-height:44px;padding:6px 16px;border:1px solid var(--ink);border-radius:6px;background:none;color:inherit;font:inherit;font-weight:500;cursor:pointer}
+.btn{min-height:44px;padding:6px 16px;border:0;border-radius:10px;background:var(--field);color:inherit;font:inherit;font-weight:500;cursor:pointer}
 .main{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
 .sm{min-height:40px;padding:4px 12px;font-size:14px;flex:none}
 .wide{width:100%;margin-top:10px}
@@ -38,7 +38,7 @@ textarea{height:64px;padding-block:8px;resize:vertical}
 .box{margin:0 0 12px;padding:10px 12px;background:var(--field);border-radius:6px;font-size:15px}.box ol{margin:4px 0 0;padding-inline-start:1.4em}.box p{margin:6px 0 0}
 .chips{display:flex;gap:6px;margin-top:6px;padding:3px 0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;height:40px;padding:0 13px;border:1px solid var(--sub);border-radius:20px;background:none;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.chips button{flex:none;height:40px;padding:0 13px;border:0;border-radius:10px;background:var(--field);color:inherit;font:inherit;font-size:14px;cursor:pointer}
 .chips [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
 .chips :focus-visible{outline-offset:-3px}
 .grp{margin:14px 0 0;padding-bottom:3px;font-size:13px;font-weight:700;color:var(--sub);border-bottom:1px solid var(--line)}
@@ -70,7 +70,7 @@ dialog p{margin:6px 0}
 #list{overflow-anchor:none}#list ul{border-top:1px solid var(--line)}
 #flt{margin-top:4px}#flt button{height:36px;padding:0 10px;border:0;border-radius:10px;background:var(--field);font-size:13px}#flt [aria-pressed=true]{background:var(--teal)}
 #flt i{display:inline-block;width:9px;height:9px;margin-inline-end:5px;border-radius:3px;background:var(--k)}#flt [aria-pressed=true] i{box-shadow:0 0 0 1.5px #fff}
-.top{display:flex;gap:8px}.top{align-items:center;gap:4px}#q{height:36px;padding:0 12px;border:0;border-radius:10px;font-size:14px}.top .btn{flex:none;min-height:36px;min-width:46px;padding:0 9px;border:0;border-radius:10px;font-size:13px}.top [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.top{display:flex;gap:8px}.top{align-items:center;gap:4px}#q{height:36px;padding:0 12px;border:0;border-radius:10px;font-size:14px}.top .btn{background:none;flex:none;min-height:36px;min-width:46px;padding:0 9px;border:0;border-radius:10px;font-size:13px}.top [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
 /* 一覧の行。右のボタンでログインページを開く */
 #list li{display:flex;align-items:center;border-inline-start:5px solid var(--k);border-bottom:1px solid var(--line)}#list .row{flex:1;border:0}
 .go{flex:none;display:grid;place-items:center;min-width:52px;min-height:44px;margin-inline-start:4px;color:var(--claret);font-size:13px;font-weight:700;text-underline-offset:3px}
@@ -106,6 +106,8 @@ dialog p{margin:6px 0}
 .off{--k:var(--gone)!important}.off :is(.row,.row small,.go){color:var(--gone)}.off :is(.row b,.row small){text-decoration:line-through}
 input::-webkit-date-and-time-value{text-align:start}
 .off .k2{background:none;color:var(--gone);box-shadow:inset 0 0 0 1px}
+/* ボタンは枠を付けず、薄い背景だけにする。カードの上では、地の色を背景にして見分ける */
+#bk .btn{min-height:36px;font-size:13px}.fr .chips button:not([aria-pressed=true]){background:var(--bg)}:is(#cancel,#del,#toast .btn){background:none}
 </style></head><body>
 <header><h1>パスワード管理台帳</h1></header>
 <main>
