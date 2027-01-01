@@ -83,8 +83,12 @@ body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view 
 :root{--h:calc(62px + env(safe-area-inset-top,0px))}header{position:sticky;top:0;z-index:1;height:var(--h)}h1{line-height:20px}
 #has{display:contents}#bar{position:sticky;z-index:1;top:var(--h);margin:-6px -16px 0;padding:6px 16px 4px;background:var(--bg)}
 #list :is(.row,.go){scroll-margin-top:calc(110px + var(--h))}
+/* 後ろを押して閉じる画面。iPhoneでも押したことが確実に伝わるよう、dialogを画面いっぱいの透明な板にして、中身は下の.sheetに置く */
+.pop{width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border-radius:0;background:none;overflow:hidden;cursor:pointer}.pop[open]{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.sheet{width:100%;max-width:520px;max-height:calc(100% - 64px - env(safe-area-inset-top,0px));overflow:auto;overscroll-behavior:contain;cursor:auto;border-radius:16px 16px 0 0;background:var(--bg);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+@media(min-width:600px){.pop[open]{justify-content:center}.sheet{border-radius:16px}}
 /* 編集画面。3つのまとまりに分け、項目名を左、入力を右に置く。やめると保存は上に残す。候補(.chips)は、押した項目のものだけ出す */
-#dlg{font-size:12px;padding-top:0;max-height:calc(100% - 64px - env(safe-area-inset-top,0px))}
+#dlg .sheet{font-size:12px;padding-top:0}
 .eh{position:sticky;top:0;z-index:1;margin:0 -16px;padding:8px 16px;background:var(--bg)}.eh>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.eh h2{font-size:14px}.eh .btn{min-height:40px;padding:4px 14px;font-size:13px;justify-self:start}.eh .main{justify-self:end}#cancel{border:0;padding-inline:0 14px}.eh .err{margin:6px 0 0;font-size:12px}
 .card{margin:4px 0 12px;background:var(--field);border-radius:10px;overflow:hidden}
 .fr{display:grid;grid-template-columns:100px 1fr;align-items:center;padding-inline-start:12px}.fr+.fr{border-top:1px solid var(--line)}
@@ -119,9 +123,9 @@ input::-webkit-date-and-time-value{text-align:start}
 </main>
 <button class="btn main" id="add">アカウントを追加</button>
 
-<dialog id="vdlg" aria-labelledby="vt"><h2 id="vt" tabindex="-1"></h2><dl id="vl"></dl><button class="btn wide" id="vcl">閉じる</button></dialog>
+<dialog id="vdlg" class="pop" aria-labelledby="vt"><div class="sheet"><h2 id="vt" tabindex="-1"></h2><dl id="vl"></dl><button class="btn wide" id="vcl">閉じる</button></div></dialog>
 
-<dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate autocomplete="off"><div class="eh"><div><button class="btn" type="button" id="cancel">やめる</button><h2 id="dt" tabindex="-1"></h2><button class="btn main">保存</button></div><p class="err" id="err" role="alert" hidden></p></div>
+<dialog id="dlg" class="pop" aria-labelledby="dt"><div class="sheet"><form id="f" novalidate autocomplete="off"><div class="eh"><div><button class="btn" type="button" id="cancel">やめる</button><h2 id="dt" tabindex="-1"></h2><button class="btn main">保存</button></div><p class="err" id="err" role="alert" hidden></p></div>
 <div class="card">
 <div class="fr"><label for="name">サービス名</label><input id="name" maxlength="60" autocomplete="off" placeholder="例:楽天市場"></div>
 <div class="fr"><label for="cat">カテゴリ</label><select id="cat"></select></div>
@@ -140,7 +144,7 @@ input::-webkit-date-and-time-value{text-align:start}
 <div class="fr"><label for="left">退会日</label><input id="left" type="date"></div>
 <div class="fr"><label for="memo">メモ</label><textarea id="memo" maxlength="500"></textarea></div>
 </div>
-<button class="btn wide" type="button" id="del">このアカウントを削除</button></form></dialog>
+<button class="btn wide" type="button" id="del">このアカウントを削除</button></form></div></dialog>
 
 <dialog id="idlg" aria-labelledby="it"><h2 id="it" tabindex="-1">データを読み込む</h2>
 <div id="i1"><label for="file">書き出したファイルを選ぶ</label><input id="file" type="file" accept=".json,application/json"></div>
@@ -174,7 +178,7 @@ try{full=store?.getItem(VK)==='1'}catch{}
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const chip=(t,on,f)=>{const b=el('button','',t);b.type='button';if(on!==null)b.setAttribute('aria-pressed',on);b.onclick=f;return b};
-const open=(d,h)=>{$(d).showModal();$(d).scrollTop=0;$(h).focus()};
+const open=(d,h)=>{$(d).showModal();($(d).querySelector('.sheet')||$(d)).scrollTop=0;$(h).focus()};
 // リンクは http / https だけ通す。使えない形は null
 const link=t=>{t=t.trim();if(!t)return'';try{const u=new URL(/^[a-z][a-z\d+.-]*:/i.test(t)?t:'https://'+t);return/^https?:$/.test(u.protocol)&&u.hostname.includes('.')?u.href:null}catch{return null}};
 // 日付は 2026-01-31 の形で、実際にある日だけ通す
@@ -276,8 +280,7 @@ $('f').addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea
 $('f').addEventListener('mousedown',e=>{if(e.target.closest('.chips'))e.preventDefault()});
 $('add').onclick=()=>form();$('cancel').onclick=()=>$('dlg').close();
 // 後ろの暗いところを押したら閉じる。中から外へなぞっただけのときは閉じない
-const back=(d,f)=>{let out=false;const o=e=>{const b=d.getBoundingClientRect();return e.target===d&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)};
-  d.addEventListener('pointerdown',e=>{out=o(e)});d.addEventListener('click',e=>{if(out&&o(e))f();out=false})};
+const back=(d,f)=>{let inn=false;d.addEventListener('pointerdown',e=>{inn=e.target!==d});d.addEventListener('click',e=>{if(e.target===d&&!inn)f()})};
 back($('vdlg'),()=>$('vdlg').close());back($('dlg'),()=>{if(vals()===was||confirm('変更を保存していません。保存せずに閉じますか?'))$('dlg').close()});
 $('f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(FIELDS.map(k=>[k,$(k).value]));
   if(!v.name.trim())return fail('サービス名を入れてください。',$('name'));
