@@ -70,7 +70,8 @@ dd{font-size:14px}dt{font-size:11px}
 .row b{font-weight:400}.row{padding-inline-start:8px}
 .grp{display:flex;border-bottom:0;padding-bottom:4px}.grp span,.kc{padding:1px 8px;border-radius:4px;background:var(--k);color:#fff;font-size:12px;font-weight:700}
 #list{overflow-anchor:none}#list ul{border-top:1px solid var(--line)}
-#flt i{display:inline-block;width:10px;height:10px;margin-inline-end:6px;border-radius:3px;background:var(--k)}#flt [aria-pressed=true] i{box-shadow:0 0 0 1.5px #fff}
+#flt{margin-top:4px}#flt button{height:36px;padding:0 10px;border:0;border-radius:10px;background:var(--field);font-size:13px}#flt [aria-pressed=true]{background:var(--teal)}
+#flt i{display:inline-block;width:9px;height:9px;margin-inline-end:5px;border-radius:3px;background:var(--k)}#flt [aria-pressed=true] i{box-shadow:0 0 0 1.5px #fff}
 #vt{border-inline-start:6px solid var(--k);padding-inline-start:9px}
 /* 閲覧モードと編集モード。追加とバックアップは編集モードのときだけ出す(登録がまだないときと、データを読めないときは、いつも出す) */
 body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view :is(#bk,#add){display:none}body.view #toast{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
