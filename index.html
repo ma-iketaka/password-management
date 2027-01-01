@@ -89,6 +89,7 @@ dialog p{margin:6px 0}
 .fr :focus-visible{outline-offset:-3px;border-radius:8px}.fr ::placeholder{color:var(--sub);opacity:.75}
 .cp{min-height:42px;padding:0 12px;border:0;background:none;color:var(--claret);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .fr .chips{grid-column:1/-1;margin:0;padding:0 12px 8px 0}.fr .chips button{height:34px;padding:0 11px;font-size:12px}.fr:not(.on) .chips{display:none}
+#hk .key{margin:0 14px 0 0;font-size:14px}
 .note{margin:-6px 0 12px 12px!important;font-size:11px;color:var(--sub)}
 :is(#del,#cdel){min-height:40px;margin:0;border:0;color:var(--claret);font-size:12px}
 /* カテゴリの札(.kc)とカテゴリ2の札(.k2)。マネーマネジメントと同じく、カテゴリは四角い色付き、カテゴリ2は丸くてうすい色 */
@@ -137,9 +138,9 @@ input::-webkit-date-and-time-value{text-align:start}
 <div class="fr"><label for="mail">登録メール</label><input id="mail" type="email" maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="cp" type="button" hidden>コピー</button><div class="chips" id="ms" role="group" aria-label="使ったことのあるメール"></div></div>
 <div class="fr"><label for="url">ログインページ</label><input id="url" type="url" inputmode="url" maxlength="2000" autocomplete="off" autocapitalize="off" placeholder="https://"></div>
 <div class="fr"><label for="tfa">2段階認証</label><select id="tfa"></select></div>
-<div class="fr"><label for="hint">パスワードの場所</label><input id="hint" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hn"><div class="chips" id="hs" role="group" aria-label="場所の候補"></div></div>
+<div class="fr"><label for="hint">パスワードの場所</label><input id="hint" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hn"><span id="hk" role="status"></span><div class="chips" id="hs" role="group" aria-label="場所の候補"></div></div>
 </div>
-<p class="note" id="hn">パスワードそのものは書かないでください。</p>
+<p class="note" id="hn">パスワードそのものは書かないでください。「Bitwarden」を選ぶと、一覧の名前の前に🔑が付きます。</p>
 <div class="card">
 <div class="fr"><label for="since">登録日</label><input id="since" type="date"></div>
 <div class="fr"><label for="left">退会日</label><input id="left" type="date"></div>
@@ -189,7 +190,7 @@ let cats2=null;
 const list2=(n=items)=>{const u=[...new Set(n.map(x=>x.cat2).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja')).filter(t=>!cats2?.some(c=>c.name===t));return[...cats2||[],...u.map(name=>({name,color:col2(name)}))]};
 const tag2=t=>{const e=el('i','k2',t);e.style.setProperty('--k',cats2?.find(c=>c.name===t)?.color||col2(t));return e};
 const TFA=[['','未確認'],['none','なし'],['sms','SMS・電話'],['mail','メール'],['app','認証アプリ'],['key','パスキー'],['other','その他の方法']];
-const HINTS=['iPhoneの「パスワード」','Googleでログイン','Appleでログイン','LINEでログイン'];
+const HINTS=['Bitwarden','iPhoneの「パスワード」','Googleでログイン','Appleでログイン','LINEでログイン'];
 const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:500};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 // iPhoneは16pxより小さい入力欄を押すと画面が拡大するので、それを止める(iPhoneでは指での拡大は今までどおりできる)
@@ -277,13 +278,15 @@ const FIELDS=['name','cat','cat2','uid','mail','tfa','hint','url','since','left'
 const fail=(t,e)=>{$('err').textContent=t;$('err').hidden=!t;e?.focus()};
 // 開いたときの内容。後ろを押して閉じるときに、書きかけがないかを比べる
 let was='';const vals=()=>JSON.stringify(FIELDS.map(k=>$(k).value));
+// 一覧で鍵の印が付く内容のときは、入力欄の右にも🔑を出す
+const hkey=()=>{$('hk').replaceChildren(...bw({hint:$('hint').value})?[key()]:[])};$('hint').oninput=hkey;
 const form=x=>{edit=x?.id||null;fail('');$('cat').replaceChildren(...cats.map(c=>new Option(c.name,c.name)));$('dt').textContent=x?'アカウントを編集':'アカウントを追加';
   for(const k of FIELDS)$(k).value=x?x[k]:k==='cat'?(cats.some(c=>c.name===filt)?filt:cats[0].name):'';
   const used=k=>{const m=new Map;for(const i of items)if(i[k])m.set(i[k],(m.get(i[k])||0)+1);return[...m].sort((a,b)=>b[1]-a[1]).map(a=>a[0])};
   const top=used('mail').slice(0,5);
   $('cs').replaceChildren(...[...new Set([...used('cat2'),...cats2?cats2.map(c=>c.name):K2])].map(t=>chip(t,null,()=>$('cat2').value=t)));
   $('ms').hidden=!top.length;$('ms').replaceChildren(...top.map(t=>chip(t,null,()=>{$('mail').value=t;CP.forEach(f=>f())})));
-  $('hs').replaceChildren(...HINTS.map(t=>chip(t,null,()=>$('hint').value=t)));
+  $('hs').replaceChildren(...HINTS.map(t=>chip((t==='Bitwarden'?'🔑 ':'')+t,null,()=>{$('hint').value=t;hkey()})));hkey();
   $('del').hidden=!x;near();CP.forEach(f=>f());was=vals();open('dlg','dt')};
 // 候補は、いま入力している項目のものだけ出す。ボタンを押したときに位置がずれないよう、次の項目に移るまでは閉じない
 const near=r=>{for(const e of $('f').querySelectorAll('.fr'))e.classList.toggle('on',e===r)};
