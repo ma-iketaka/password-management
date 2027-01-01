@@ -217,7 +217,7 @@ const TFA=[['','未確認'],['none','なし'],['sms','SMS・電話'],['mail','�
 const NP='-',PATS=['A','B','C','D','E'],pt=t=>({1:'A',2:'B',3:'C'})[t]||(t===NP||PATS.includes(t)?t:''),ptn=t=>t===NP?'パターンなし':t;
 const PCOL={A:'#c81e1e',B:'#1d4ed8',C:'#15803d',D:'#ffc400',E:'#7e22ce'};
 const nopat=x=>!x.pat&&!off(x);
-const HINTS=['Bitwarden','iPhoneの「パスワード」','パスキーのみ','Googleでログイン','Appleでログイン','LINEでログイン'];
+const HINTS=['Bitwarden','Bitwarden(パスキーのみ)','iPhoneの「パスワード」','パスキーのみ','Googleでログイン','Appleでログイン','LINEでログイン'];
 const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:500};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 // iPhoneは16pxより小さい入力欄を押すと画面が拡大するので、それを止める(iPhoneでは指での拡大は今までどおりできる)
@@ -307,7 +307,7 @@ const draw=()=>{
   $('flt').replaceChildren(...F.map(([k,t,n],i)=>{const p=k.startsWith('\np')&&PCOL[t],b=chip(p?String(n):t+' '+n,k===filt,()=>{filt=k;draw();head();$('flt').children[i]?.focus()});if(cats.some(c=>c.name===k))b.prepend(tint(el('i'),k));if(p){b.prepend(ptag(t));b.setAttribute('aria-label','パターン'+t+' '+n+'件')}return b}));$('flt').scrollLeft=sx;
   const r2=new Map(list2().map((c,i)=>[c.name,i])),w=norm($('q').value).split(/\s+/).filter(Boolean);
   const hit=items.filter(x=>(!filt||(filt==='\n!'?weak(x):filt==='\nx'?off(x):filt==='\nn'?nopat(x):filt.startsWith('\np')?x.pat===filt.slice(2):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.pat&&'パターン'+(x.pat===NP?'なし':x.pat),x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
-  $('list').replaceChildren(...cats.flatMap(({name:c})=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||r2.get(a.cat2)-r2.get(b.cat2)||a.name.localeCompare(b.name,'ja'));return g.map(x=>{const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));if(bw(x))s.append(key());s.append(icon(x),el('b','',x.name));const m=el('small','sub');m.append(el('span','kc',c));if(x.cat2)m.append(tag2(x.cat2));if(x.pat&&x.pat!==NP)m.append(phint(x.pat));if(!full&&x.hint&&!bw(x))m.append(el('span','pw',x.hint));s.append(m);if(full)s.append(more(x));b.append(s);
+  $('list').replaceChildren(...cats.flatMap(({name:c})=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||r2.get(a.cat2)-r2.get(b.cat2)||a.name.localeCompare(b.name,'ja'));return g.map(x=>{const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));if(bw(x))s.append(key());s.append(icon(x),el('b','',x.name));const m=el('small','sub');m.append(el('span','kc',c));if(x.cat2)m.append(tag2(x.cat2));if(x.pat&&x.pat!==NP)m.append(phint(x.pat));if(!full&&x.hint){const w=!bw(x)?x.hint:x.hint.includes('パスキーのみ')?'パスキーのみ':'';if(w)m.append(el('span','pw',w))}s.append(m);if(full)s.append(more(x));b.append(s);
       if(full);else if(off(x))b.append(el('span','tag','退会済み'));else if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>form(x);li.append(b);
       if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}return li})}));
   $('none').hidden=!!hit.length};
@@ -337,7 +337,7 @@ const form=x=>{edit=x?.id||null;fail('');$('pat').replaceChildren(new Option('�
   const top=used('mail').slice(0,5);
   $('cs').replaceChildren(...[...new Set([...used('cat2'),...cats2?cats2.map(c=>c.name):K2])].map(t=>chip(t,null,()=>$('cat2').value=t)));
   $('ms').hidden=!top.length;$('ms').replaceChildren(...top.map(t=>chip(t,null,()=>{$('mail').value=t;CP.forEach(f=>f())})));
-  $('hs').replaceChildren(...HINTS.map(t=>chip((t==='Bitwarden'?'🔑 ':'')+t,null,()=>{$('hint').value=t;hkey()})));hkey();pkey();
+  $('hs').replaceChildren(...HINTS.map(t=>chip((bw({hint:t})?'🔑 ':'')+t,null,()=>{$('hint').value=t;hkey()})));hkey();pkey();
   $('del').hidden=!x;near();CP.forEach(f=>f());was=vals();open('dlg','dt')};
 // 候補は、いま入力している項目のものだけ出す。ボタンを押したときに位置がずれないよう、次の項目に移るまでは閉じない
 const near=r=>{for(const e of $('f').querySelectorAll('.fr'))e.classList.toggle('on',e===r)};
