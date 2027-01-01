@@ -83,7 +83,7 @@ dialog p{margin:6px 0}
 /* 下へなぞって閉じられることを示す、上の短い線 */
 .eh::before,dialog:not(.pop)::before{content:"";position:absolute;top:4px;left:50%;translate:-50%;width:36px;height:4px;border-radius:2px;background:var(--sub);opacity:.4}
 /* 編集画面。3つのまとまりに分け、項目名を左、入力を右に置く。やめると保存は上に残す。候補(.chips)は、押した項目のものだけ出す */
-:is(#dlg,#gdlg,#cedlg) .sheet{font-size:12px;padding-top:0}
+:is(#dlg,#gdlg,#cedlg,#pdlg) .sheet{font-size:12px;padding-top:0}
 .eh{position:sticky;top:0;z-index:1;margin:0 -16px;padding:8px 16px;background:var(--bg)}.eh>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.eh h2{font-size:14px}.eh .btn{min-height:40px;padding:4px 14px;font-size:13px;justify-self:start}.eh .main{justify-self:end}.eh .btn:not(.main){background:none;padding-inline:0 14px}.eh .err{margin:6px 0 0;font-size:12px}
 .card{margin:4px 0 12px;background:var(--field);border-radius:10px;overflow:hidden}
 .fr{display:grid;grid-template-columns:100px 1fr auto;align-items:center;padding-inline-start:12px}.fr+.fr{border-top:1px solid var(--line)}
@@ -112,8 +112,8 @@ dialog p{margin:6px 0}
 input::-webkit-date-and-time-value{text-align:start}
 .off :is(.k2,.kc){background:none;color:var(--gone);box-shadow:inset 0 0 0 1px}
 /* ボタンは枠を付けず、薄い背景だけにする。カードの上では、地の色を背景にして見分ける */
-:is(#bk,#cte) .btn{min-height:36px;font-size:13px}.fr .chips button:not([aria-pressed=true]){background:var(--bg)}:is(#del,#cdel,#toast .btn){background:none}/* カテゴリの編集。マネーマネジメントと同じ作り */
-#cte{display:flex;justify-content:flex-end;gap:8px;margin:12px 0 0}
+:is(#bk,#cte) .btn{min-height:36px;font-size:13px}#cte .btn{padding-inline:10px}.fr .chips button:not([aria-pressed=true]){background:var(--bg)}:is(#del,#cdel,#toast .btn){background:none}/* カテゴリの編集。マネーマネジメントと同じ作り */
+#cte{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:12px 0 0}
 #glist{list-style:none;margin:0;padding:0}#glist li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;border:0}#glist li+li{border-top:1px solid var(--line)}
 #glist button{min-height:42px;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}#glist :focus-visible{outline-offset:-3px;border-radius:8px}#glist [data-m]{color:var(--sub)}#glist button:disabled{opacity:.25}
 #glist .g{display:flex;align-items:center;gap:10px;padding:4px 0 4px 12px;text-align:start;overflow-wrap:anywhere}#glist .g span{flex:1}#glist .g small{flex:none;font-size:11px}#glist .g i{flex:none;width:16px;height:16px;border-radius:4px;background:var(--k)}
@@ -127,7 +127,7 @@ input::-webkit-date-and-time-value{text-align:start}
 <section id="has" hidden>
 <div id="bar"><div class="top"><input id="q" type="search" aria-label="探す" placeholder="名前・IDで探す" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm" id="full" aria-pressed="false">詳細</button></div>
 <div class="chips" id="flt" role="group" aria-label="しぼりこみ"></div></div>
-<ul id="list"></ul><p id="none" role="status" hidden>あてはまる登録はありません。</p><p id="cte"><button class="btn sm" id="gbtn">カテゴリを編集</button><button class="btn sm" id="gbtn2">カテゴリ2を編集</button></p></section>
+<ul id="list"></ul><p id="none" role="status" hidden>あてはまる登録はありません。</p><p id="cte"><button class="btn sm" id="gbtn">カテゴリを編集</button><button class="btn sm" id="gbtn2">カテゴリ2を編集</button><button class="btn sm" id="pbtn">パターンを編集</button></p></section>
 <section id="empty" hidden><h2>まだ登録がありません</h2><p>どのサービスに、どのIDやメールで登録したかを残せます。</p><p class="err">パスワードや暗証番号は書かないでください。</p></section>
 <section id="bk"><div class="hd"><h2>バックアップ</h2><button class="btn sm" id="exp">書き出す</button><button class="btn sm" id="imp">読み込む</button></div><p>登録した内容はこの端末の中だけにあります。アイコンを消すと登録も消えます。書き出したファイルは暗号化されないので、人に見られない場所に保存してください。</p><p id="last"></p></section>
 </main>
@@ -165,6 +165,9 @@ input::-webkit-date-and-time-value{text-align:start}
 <div id="cdb"><div class="card" id="cmvb"><div class="fr"><label for="cmv">削除時の移し先</label><select id="cmv"></select></div></div>
 <button class="btn wide" type="button" id="cdel">このカテゴリを削除</button></div></form></div></dialog>
 
+<dialog id="pdlg" class="pop" aria-labelledby="pt"><div class="sheet"><form id="pf" novalidate autocomplete="off"><div class="eh"><div><button class="btn" type="button" id="pcl">やめる</button><h2 id="pt" tabindex="-1">パターンのヒント</h2><button class="btn main">保存</button></div><p class="err" id="perr" role="alert" hidden></p></div>
+<div class="card" id="pl"></div><p class="note" id="pn">自分だけが思い出せる手がかりにしてください。パスワードそのものや、その一部は書かないでください。この台帳は暗号化していません。</p></form></div></dialog>
+
 <dialog id="idlg" aria-labelledby="it"><h2 id="it" tabindex="-1">データを読み込む</h2>
 <div id="i1"><label for="file">書き出したファイルを選ぶ</label><input id="file" type="file" accept=".json,application/json"></div>
 <div id="i2" hidden><p id="isum"></p><ul id="ilist"></ul><button class="btn main wide" id="iadd">今の登録に追加する</button><button class="btn wide" id="irep">今の登録と入れ替える</button></div>
@@ -195,6 +198,10 @@ const K2=['クレジットカード','キャッシュカード','Web決済','証
 const col2=t=>{const b=t.split(/[((]/)[0],n=K2.indexOf(b);return COL[n<0?[...b].reduce((a,c)=>(a*31+c.codePointAt(0))%9973,7)%10:n%10]};
 // カテゴリ2の一覧。編集するまでは保存せず(null)、使っている名前を五十音順に並べる。編集したあとは cats2 に保存し、そこにない名前は後ろに足す
 let cats2=null;
+// パターンごとのヒント。{A:'…'} の形で、入れたものだけを pats に保存する
+let pats={};
+const pclean=o=>Object.fromEntries(PATS.map(t=>[t,typeof o?.[t]==='string'?o[t].replace(/\s+/g,' ').trim().slice(0,60):'']).filter(x=>x[1]));
+const pout=h=>Object.keys(h).length?{pats:h}:{};
 const list2=(n=items)=>{const u=[...new Set(n.map(x=>x.cat2).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja')).filter(t=>!cats2?.some(c=>c.name===t));return[...cats2||[],...u.map(name=>({name,color:col2(name)}))]};
 const tag2=t=>{const e=el('i','k2',t);e.style.setProperty('--k',cats2?.find(c=>c.name===t)?.color||col2(t));return e};
 const TFA=[['','未確認'],['none','なし'],['sms','SMS・電話'],['mail','メール'],['app','認証アプリ'],['key','パスキー'],['other','その他の方法']];
@@ -205,7 +212,7 @@ const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:500};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 // iPhoneは16pxより小さい入力欄を押すと画面が拡大するので、それを止める(iPhoneでは指での拡大は今までどおりできる)
 if(phone&&!/Android/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';
-let store=null,items=[],ready=false,full=false,edit=null,filt='',got=[],gcats=null,gcats2=null;
+let store=null,items=[],ready=false,full=false,edit=null,filt='',got=[],gcats=null,gcats2=null,gpats={};
 try{store=window.localStorage;store.setItem(KEY+'.t','1');store.removeItem(KEY+'.t')}catch{store=null}
 try{full=store?.getItem(VK)==='1'}catch{}
 
@@ -231,10 +238,10 @@ const clean=x=>{if(!x||typeof x!=='object')return null;
   for(const k in LIM)o[k]=typeof x[k]==='string'?x[k].trim().slice(0,LIM[k]):'';
   if(!o.name)return null;
   o.cat=nm(x.cat)||'その他';o.cat2=nm(x.cat2);o.pat=pt(x.pat);o.tfa=TFA.some(t=>t[0]===x.tfa)?x.tfa:'';o.url=typeof x.url==='string'?link(x.url)||'':'';o.since=day(x.since);o.left=day(x.left);return o};
-const read=()=>{const t=store.getItem(KEY);if(!t){cats=DEF;cats2=null;return[]}const d=JSON.parse(t),v=d.items.map(clean);if(v.includes(null))throw Error('data');cats=fit(v,cclean(d.cats)||DEF);cats2=cclean(d.cats2);return v};
+const read=()=>{const t=store.getItem(KEY);if(!t){cats=DEF;cats2=null;pats={};return[]}const d=JSON.parse(t),v=d.items.map(clean);if(v.includes(null))throw Error('data');cats=fit(v,cclean(d.cats)||DEF);cats2=cclean(d.cats2);pats=pclean(d.pats);return v};
 // 別の画面で変えた分を消さないよう、書く直前に読み直す(カテゴリも一緒に最新になる)
 const now=()=>store?read():items;
-const write=(n,c=cats,d=cats2)=>{store?.setItem(KEY,JSON.stringify({v:1,cats:c,...(d&&{cats2:d}),items:n}));items=n;cats=c;cats2=d;draw()};
+const write=(n,c=cats,d=cats2,h=pats)=>{store?.setItem(KEY,JSON.stringify({v:1,cats:c,...(d&&{cats2:d}),...pout(h),items:n}));items=n;cats=c;cats2=d;pats=h;draw()};
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
 const load=()=>{try{items=now();ready=true;$('add').hidden=false;say(store?'':'この開き方では保存できません。入力した内容は閉じると消えます。');draw()}catch{ready=false;$('add').hidden=true;$('has').hidden=$('empty').hidden=true;say('保存データを読み込めませんでした。データはそのまま残してあります。')}};
 
@@ -303,14 +310,14 @@ const copy=async(t,n)=>{try{await navigator.clipboard.writeText(t);toast(n+'を�
 const CP=[['uid','ログインID'],['mail','登録メール']].map(([k,n])=>{const b=$(k).nextElementSibling;b.setAttribute('aria-label',n+'をコピー');b.onclick=()=>copy($(k).value.trim(),n);$(k).addEventListener('input',()=>b.hidden=!$(k).value.trim());return()=>b.hidden=!$(k).value.trim()});
 
 // ---- 追加・編集 ----
-$('tfa').append(...TFA.map(t=>new Option(t[1],t[0])));$('pat').append(new Option('未設定',''),...PATS.map(t=>new Option('パターン'+t,t)));
+$('tfa').append(...TFA.map(t=>new Option(t[1],t[0])));
 const FIELDS=['name','cat','cat2','uid','mail','tfa','pat','hint','url','since','left','memo'];
 const fail=(t,e)=>{$('err').textContent=t;$('err').hidden=!t;e?.focus()};
 // 開いたときの内容。後ろを押して閉じるときに、書きかけがないかを比べる
 let was='';const vals=()=>JSON.stringify(FIELDS.map(k=>$(k).value));
 // 一覧で鍵の印が付く内容のときは、入力欄の右にも🔑を出す
 const hkey=()=>{$('hk').replaceChildren(...bw({hint:$('hint').value})?[key()]:[])};$('hint').oninput=hkey;
-const form=x=>{edit=x?.id||null;fail('');$('cat').replaceChildren(...cats.map(c=>new Option(c.name,c.name)));$('dt').textContent=x?'アカウントを編集':'アカウントを追加';
+const form=x=>{edit=x?.id||null;fail('');$('pat').replaceChildren(new Option('未設定',''),...PATS.map(t=>new Option('パターン'+t+(pats[t]?'('+pats[t]+')':''),t)));$('cat').replaceChildren(...cats.map(c=>new Option(c.name,c.name)));$('dt').textContent=x?'アカウントを編集':'アカウントを追加';
   for(const k of FIELDS)$(k).value=x?x[k]:k==='cat'?(cats.some(c=>c.name===filt)?filt:cats[0].name):'';
   const used=k=>{const m=new Map;for(const i of items)if(i[k])m.set(i[k],(m.get(i[k])||0)+1);return[...m].sort((a,b)=>b[1]-a[1]).map(a=>a[0])};
   const top=used('mail').slice(0,5);
@@ -384,6 +391,13 @@ $('cdel').onclick=()=>{try{const o=now(),c=cats,d=cats2,l=G.list(o),v=$('cmv').v
   // 一覧を開いたままだと「元に戻す」を押せないので、両方とも閉じる
   $('cedlg').close();$('gdlg').close();toast('「'+ced+'」を削除しました'+(n?'('+n+'件を'+(to?'移動':'空欄に')+')':''),[o,c,d])}catch{cfail('削除できませんでした。もう一度押してください。')}};
 
+// ---- パターンのヒント ----
+$('pl').append(...PATS.map(t=>{const d=el('div','fr'),l=el('label','','パターン'+t),i=el('input');l.htmlFor=i.id='p'+t;i.maxLength=60;i.autocomplete='off';i.autocapitalize='off';i.spellcheck=false;i.placeholder='なし';i.setAttribute('aria-describedby','pn');d.append(l,i);return d}));
+let pwas='';const pval=()=>JSON.stringify(PATS.map(t=>$('p'+t).value));
+$('pbtn').onclick=()=>{for(const t of PATS)$('p'+t).value=pats[t]||'';$('perr').hidden=true;pwas=pval();open('pdlg','pt')};
+$('pcl').onclick=()=>$('pdlg').close();back($('pdlg'),()=>pval()===pwas||lose());
+$('pf').onsubmit=e=>{e.preventDefault();try{const o=now();write(o,cats,cats2,pclean(Object.fromEntries(PATS.map(t=>[t,$('p'+t).value]))));$('pdlg').close();toast('保存しました')}catch{$('perr').textContent='この端末に保存できませんでした。もう一度押してください。';$('perr').hidden=false}};
+
 // ---- バックアップ ----
 const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const lget=()=>{let t=NaN;try{t=Date.parse(store?.getItem(LK)||'')}catch{}return isNaN(t)?null:new Date(t)};
@@ -392,7 +406,7 @@ const last=()=>{const d=lget();$('last').textContent=d?'最後に書き出した
 const mark=()=>{try{store?.setItem(LK,new Date().toISOString())}catch{}last();toast('バックアップを書き出しました')};
 const save=async()=>{let n;try{n=now()}catch{return toast('保存データを読み込めないため、書き出せません')}
   if(!n.length)return toast('書き出す登録がまだありません');
-  const f=new File([JSON.stringify({app:'daicho',v:1,date:iso(new Date),cats,...(cats2&&{cats2}),items:n},null,1)],'account-'+iso(new Date)+'.json',{type:'application/json'});
+  const f=new File([JSON.stringify({app:'daicho',v:1,date:iso(new Date),cats,...(cats2&&{cats2}),...pout(pats),items:n},null,1)],'account-'+iso(new Date)+'.json',{type:'application/json'});
   if(phone&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return mark()}catch(e){if(e.name==='AbortError')return}}
   const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);mark()};
 $('exp').onclick=save;
@@ -406,7 +420,7 @@ const ierr=t=>{$('ierr').textContent=t;$('ierr').hidden=!t};
 $('imp').onclick=()=>{if(!ready)return toast('保存データを読み込めないため、今は使えません');$('file').value='';ierr('');$('i1').hidden=false;$('i2').hidden=true;open('idlg','it')};
 $('icl').onclick=()=>$('idlg').close();
 const check=t=>{let v;try{v=JSON.parse(t.replace(/^\uFEFF/,''))}catch{}
-  $('iadd').textContent='今の登録に追加する';gcats=gcats2=null;
+  $('iadd').textContent='今の登録に追加する';gcats=gcats2=null;gpats={};
   // カテゴリ2だけをまとめて付けるファイル。空欄のものにだけ入れ、ほかの内容は変えない
   if(v?.app==='daicho'&&v.cat2&&typeof v.cat2==='object'){
     got=now().filter(x=>!x.cat2&&Object.hasOwn(v.cat2,x.id)).map(x=>clean({...x,cat2:v.cat2[x.id]})).filter(x=>x.cat2);
@@ -423,14 +437,14 @@ const check=t=>{let v;try{v=JSON.parse(t.replace(/^\uFEFF/,''))}catch{}
     $('iadd').textContent='反映する';$('irep').hidden=true;$('i1').hidden=true;$('i2').hidden=false;return}
   if(v?.app!=='daicho'||!Array.isArray(v.items))return ierr('このアプリのデータではないようです。書き出したファイルを選んでください。');
   const m=new Map;for(const x of v.items){const c=clean(x);if(c){if(m.has(c.id))c.id=id();m.set(c.id,c)}}
-  gcats=cclean(v.cats);gcats2=cclean(v.cats2);got=[...m.values()];if(!got.length)return ierr('読み込める登録がありませんでした。');
+  gcats=cclean(v.cats);gcats2=cclean(v.cats2);gpats=pclean(v.pats);got=[...m.values()];if(!got.length)return ierr('読み込める登録がありませんでした。');
   const bad=v.items.length-got.length,same=got.filter(g=>items.some(x=>x.id===g.id)).length;
   $('isum').textContent=got.length+'件見つかりました。'+(bad?bad+'件は内容が正しくないため除きます。':'')+(same?'うち'+same+'件は登録済みのため、追加すると上書きします。':'');
   $('ilist').replaceChildren(...got.map(g=>el('li','',g.name)));$('irep').hidden=!items.length;$('i1').hidden=true;$('i2').hidden=false};
 $('file').onchange=async()=>{const f=$('file').files[0];ierr('');if(!f)return;if(f.size>5e6)return ierr('ファイルが大きすぎます。');try{check(await f.text())}catch{ierr('ファイルを開けませんでした。')}};
 // カテゴリは、入れ替えるときと、まだ登録がないときは、ファイルのものに合わせる
-const take=rep=>{try{const o=now(),c=cats,d=cats2,s=new Set(got.map(g=>g.id)),n=rep?got:[...o.filter(x=>!s.has(x.id)),...got];const l=gcats2&&list2(o);
-  write(n,fit(n,rep?gcats||DEF:!o.length&&gcats||c,gcats),rep||!o.length&&gcats2?gcats2:l?[...l,...gcats2.filter(y=>!l.some(z=>z.name===y.name)&&n.some(x=>x.cat2===y.name))]:d);$('idlg').close();toast(got.length+({'カテゴリ2を付ける':'件にカテゴリ2を付けました','反映する':'件を反映しました'}[$('iadd').textContent]||'件を読み込みました'),[o,c,d])}catch{ierr('この端末に保存できませんでした。')}};
+const take=rep=>{try{const o=now(),c=cats,d=cats2,h=pats,s=new Set(got.map(g=>g.id)),n=rep?got:[...o.filter(x=>!s.has(x.id)),...got];const l=gcats2&&list2(o);
+  write(n,fit(n,rep?gcats||DEF:!o.length&&gcats||c,gcats),rep||!o.length&&gcats2?gcats2:l?[...l,...gcats2.filter(y=>!l.some(z=>z.name===y.name)&&n.some(x=>x.cat2===y.name))]:d,rep?gpats:{...gpats,...h});$('idlg').close();toast(got.length+({'カテゴリ2を付ける':'件にカテゴリ2を付けました','反映する':'件を反映しました'}[$('iadd').textContent]||'件を読み込みました'),[o,c,d,h])}catch{ierr('この端末に保存できませんでした。')}};
 $('iadd').onclick=()=>take(false);$('irep').onclick=()=>take(true);
 
 // ---- はじめ ----
