@@ -70,8 +70,8 @@ dialog p{margin:6px 0}
 .top{display:flex;gap:8px}.top{align-items:center;gap:4px}#q{height:36px;padding:0 12px;border:0;border-radius:10px;font-size:14px}.top .btn{background:none;flex:none;min-height:36px;min-width:46px;padding:0 9px;border:0;border-radius:10px;font-size:13px}.top [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
 /* 一覧の行。右のボタンでログインページを開く */
 #list li{display:flex;flex-wrap:wrap;align-items:center;border-inline-start:5px solid var(--k);border-bottom:1px solid var(--line)}#list .row{flex:1;border:0}
-/* 1つのIDで使うサービスのページ。行の下に並べ、押すとそのページを開く */
-.pgs{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:0 14px;margin:-4px 0 0;padding-inline-start:8px;font-size:12px}.pgs>*{display:flex;align-items:center;min-height:34px;overflow-wrap:anywhere}.pgs b{font-weight:inherit;min-width:0}.pgs .ico{flex:none;min-height:0;color:var(--sub);font-weight:400}.pgs a{color:var(--claret);font-weight:700;text-decoration:none}.pgs a b{text-decoration:underline;text-underline-offset:3px}.pgs>span{color:var(--sub)}.off .pgs>*{color:var(--gone)}
+/* 1つのIDで使うサービスのページ。行の下に1行ずつ並べ、右の「開く」でそのページを開く */
+.pgs{flex:0 0 100%;list-style:none;margin:0;padding:0 0 0 20px;font-size:12px}#list .pgs li{flex-wrap:nowrap;min-height:38px;border:0;border-top:1px dashed var(--line)}.pgs b{flex:1;min-width:0;font-weight:400;overflow-wrap:anywhere}.pgs .ico{flex:none}#list .pgs .go{min-height:38px}.off .pgs b{color:var(--gone)}
 .go{flex:none;display:grid;place-items:center;min-width:52px;min-height:44px;margin-inline-start:4px;color:var(--claret);font-size:13px;font-weight:700;text-underline-offset:3px}
 /* 見出しと検索としぼりこみは、一覧を動かしても上に残す。--hは見出しの高さ(余白10+字20+余白9+線3) */
 :root{--h:calc(42px + env(safe-area-inset-top,0px))}header{position:sticky;top:0;z-index:1;height:var(--h)}h1{line-height:20px}
@@ -308,6 +308,7 @@ const mkico=x=>{const e=el('span','ico',[...x.name][0]);e.setAttribute('aria-hid
 const more=x=>{const d=el('span','dt'),L=x.uid&&x.uid===x.mail?[['ID・メール',x.uid]]:[['ID',x.uid],['メール',x.mail]];
   L.push(['ログイン方法',x.hint],['更新日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]);
   for(const[n,v]of L)if(v)d.append(el('i','',n),n==='ログイン方法'?place(x,''):el('span','',v));return d};
+const golink=(u,t)=>{const a=el('a','go','開く');a.href=u;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',t);return a};
 const draw=()=>{
   $('full').setAttribute('aria-pressed',full);
   $('has').hidden=!items.length;$('empty').hidden=!!items.length;
@@ -324,8 +325,8 @@ const draw=()=>{
   const hit=items.filter(x=>(!filt||(filt==='\nx'?off(x):filt==='\nn'?nopat(x):filt.startsWith('\np')?x.pat===filt.slice(2):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.pat&&'パターン'+(x.pat===NP?'なし':x.pat),x.uid,x.mail,x.hint,x.memo,x.url,...(x.pages||[]).flatMap(p=>[p.name,p.url])].join('\n')).includes(q)));
   $('list').replaceChildren(...cats.flatMap(({name:c})=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||r2.get(a.cat2)-r2.get(b.cat2)||a.name.localeCompare(b.name,'ja'));return g.map(x=>{const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));s.append(icon(x),el('b','',x.name));const m=el('small','sub');m.append(el('span','kc',c));if(x.cat2)m.append(tag2(x.cat2));if(x.pat&&x.pat!==NP)m.append(phint(x.pat));if(!full&&x.hint)m.append(place(x,'pw'));s.append(m);if(full)s.append(more(x));b.append(s);
       if(full);else if(off(x))b.append(el('span','tag','退会済み'));b.onclick=()=>form(x);li.append(b);
-      if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}
-      if(x.pages){const d=el('div','pgs');d.append(...x.pages.map((p,i)=>{const a=el(p.url?'a':'span');a.append(icon({id:x.id+'/'+i,name:p.name,url:p.url}),el('b','',p.name));if(p.url){a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',p.name+'のページを開く')}return a}));li.append(d)}return li})}));
+      if(x.url)li.append(golink(x.url,x.name+'のログインページを開く'));
+      if(x.pages){const d=el('ul','pgs');d.append(...x.pages.map((p,i)=>{const r=el('li');r.append(icon({id:x.id+'/'+i,name:p.name,url:p.url}),el('b','',p.name));if(p.url)r.append(golink(p.url,p.name+'のページを開く'));return r}));li.append(d)}return li})}));
   $('none').hidden=!!hit.length};
 // しぼりこみを変えたら、一覧の先頭から見せる
 const head=()=>{const d=$('list').getBoundingClientRect().top-$('bar').getBoundingClientRect().bottom;if(d<0)scrollBy(0,d)};
