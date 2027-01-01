@@ -207,6 +207,7 @@ const tag2=t=>{const e=el('i','k2',t);e.style.setProperty('--k',cats2?.find(c=>c
 const TFA=[['','未確認'],['none','なし'],['sms','SMS・電話'],['mail','メール'],['app','認証アプリ'],['key','パスキー'],['other','その他の方法']];
 // パスワードのパターン。記号だけを残し、中身は書かない。前に1〜3で付けたものは、A〜Cに置きかえる
 const PATS=['A','B','C','D','E'],pt=t=>({1:'A',2:'B',3:'C'})[t]||(PATS.includes(t)?t:'');
+const nopat=x=>!x.pat&&!off(x);
 const HINTS=['Bitwarden','iPhoneの「パスワード」','Googleでログイン','Appleでログイン','LINEでログイン'];
 const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:500};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
@@ -288,13 +289,15 @@ const draw=()=>{
   const weak=x=>x.tfa==='none'&&!off(x),no=items.filter(weak).length,gone=items.filter(off).length,F=[['','すべて',items.length]];
   if(no)F.push(['\n!','2段階認証なし',no]);
   for(const t of PATS){const n=items.filter(x=>x.pat===t).length;if(n)F.push(['\np'+t,'パターン'+t,n])}
+  // まだパターンを付けていないもの。退会したものは付けなくてよいので数えない
+  {const n=items.filter(nopat).length;if(n)F.push(['\nn','パターン未設定',n])}
   for(const{name:c}of cats){const n=items.filter(x=>x.cat===c).length;if(n)F.push([c,c,n])}
   if(gone)F.push(['\nx','退会済み',gone]);
   if(!F.some(f=>f[0]===filt))filt='';
   const sx=$('flt').scrollLeft;
   $('flt').replaceChildren(...F.map(([k,t,n],i)=>{const b=chip(t+' '+n,k===filt,()=>{filt=k;draw();head();$('flt').children[i]?.focus()});if(cats.some(c=>c.name===k))b.prepend(tint(el('i'),k));return b}));$('flt').scrollLeft=sx;
   const r2=new Map(list2().map((c,i)=>[c.name,i])),w=norm($('q').value).split(/\s+/).filter(Boolean);
-  const hit=items.filter(x=>(!filt||(filt==='\n!'?weak(x):filt==='\nx'?off(x):filt.startsWith('\np')?x.pat===filt.slice(2):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.pat&&'パターン'+x.pat,x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
+  const hit=items.filter(x=>(!filt||(filt==='\n!'?weak(x):filt==='\nx'?off(x):filt==='\nn'?nopat(x):filt.startsWith('\np')?x.pat===filt.slice(2):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.pat&&'パターン'+x.pat,x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
   $('list').replaceChildren(...cats.flatMap(({name:c})=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||r2.get(a.cat2)-r2.get(b.cat2)||a.name.localeCompare(b.name,'ja'));return g.map(x=>{const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));if(bw(x))s.append(key());s.append(icon(x),el('b','',x.name));const m=el('small','sub');m.append(el('span','kc',c));if(x.cat2)m.append(tag2(x.cat2));if(x.pat)m.append(el('span','pt','パターン'+x.pat));if(!full&&x.hint&&!bw(x))m.append(el('span','pw',x.hint));s.append(m);if(full)s.append(more(x));b.append(s);
       if(full);else if(off(x))b.append(el('span','tag','退会済み'));else if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>form(x);li.append(b);
       if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}return li})}));
