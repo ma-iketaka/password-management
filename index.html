@@ -97,8 +97,9 @@ body.view{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}body.view 
 #list .row b{display:inline}.k2{display:inline-block;margin-inline-start:6px;padding:1px 6px;border-radius:9px;background:var(--k);color:#fff;font-size:11px;font-weight:700;font-style:normal;line-height:1.35}dd .k2{margin:0;font-size:12px}
 /* 詳細を出しているときの、一覧の中の項目 */
 .dt{display:grid;grid-template-columns:51px minmax(0,1fr);gap:0 8px;margin-top:2px;font-size:11px;line-height:1.4}.dt i{font-style:normal;font-size:10px;color:var(--sub);white-space:nowrap}.dt span{white-space:pre-wrap}.dt .w{color:var(--claret);font-weight:700}.off .dt i{color:inherit}
-/* パスワードの場所。IDの右に置き、入りきらなければ次の行へ送る */
-#list .sub{display:flex;flex-wrap:wrap;gap:0 10px}.pw{color:var(--ink)}.pw>span{margin-inline-end:3px;font-size:.85em}.off .pw{color:inherit}.off .pw>span{filter:grayscale(1)}
+/* パスワードの場所。IDの右に置き、入りきらなければ次の行へ送る。Bitwardenにあるものは名前の前に鍵の印(.key) */
+#list .sub{display:flex;flex-wrap:wrap;gap:0 10px}.pw{color:var(--ink)}.off .pw{color:inherit}
+.key{display:inline-block;margin-inline-end:4px;font-size:.85em}.off .key{filter:grayscale(1)}
 /* 退会したもの。灰色にして取り消し線を引く */
 .off{--k:var(--gone)!important}.off :is(.row,.row small,.go),#vt.off{color:var(--gone)}.off :is(.row b,.row small),#vt.off{text-decoration:line-through}
 input::-webkit-date-and-time-value{text-align:start}
@@ -211,12 +212,13 @@ if(!$('toast').showPopover)$('toast').hidden=true;
 // ---- 一覧 ----
 // カテゴリの中は、カテゴリ2、名前の順。カテゴリ2がないものはその後、退会したものは最後
 const norm=t=>t.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
-// パスワードの場所。一覧でも詳細でも、鍵の印を付けて出す
-const place=t=>{const e=el('span','pw',t),k=el('span','','🔑');k.setAttribute('role','img');k.setAttribute('aria-label','パスワードの場所');e.prepend(k);return e};
+// パスワードの場所に「Bitwarden」とあるものは、名前の前に鍵の印を付ける。一覧では、それ以外の場所だけを文字で出す
+const bw=x=>/bitwarden|ビットウォーデン/i.test(x.hint.normalize('NFKC'));
+const key=()=>{const k=el('span','key','🔑');k.setAttribute('role','img');k.setAttribute('aria-label','Bitwardenに登録済み');return k};
 // 詳細を出すときの中身。入っている項目だけを並べる。ログインページは「開く」があるので出さない
 const more=x=>{const d=el('span','dt'),L=x.uid&&x.uid===x.mail?[['ID・メール',x.uid]]:[['ID',x.uid],['メール',x.mail]];
-  L.push(['2段階認証',x.tfa&&tname(x.tfa),x.tfa==='none'&&!off(x)?'w':''],['パスワード',x.hint,'pw'],['登録日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]);
-  for(const[n,v,c]of L)if(v)d.append(el('i','',n),c==='pw'?place(v):el('span',c,v));return d};
+  L.push(['2段階認証',x.tfa&&tname(x.tfa),x.tfa==='none'&&!off(x)?'w':''],['パスワード',x.hint],['登録日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]);
+  for(const[n,v,c]of L)if(v)d.append(el('i','',n),el('span',c,v));return d};
 const draw=()=>{
   document.body.classList.toggle('view',!em&&!!items.length);$('mode').textContent=em?'完了':'編集';$('mode').setAttribute('aria-pressed',em);$('how').hidden=!em;$('full').setAttribute('aria-pressed',full);
   $('has').hidden=!items.length;$('empty').hidden=!!items.length;
@@ -230,7 +232,7 @@ const draw=()=>{
   const w=norm($('q').value).split(/\s+/).filter(Boolean);
   const hit=items.filter(x=>(!filt||(filt==='!'?weak(x):filt==='x'?off(x):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
   $('list').replaceChildren(...CATS.flatMap(c=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||a.cat2.localeCompare(b.cat2,'ja')||a.name.localeCompare(b.name,'ja'));if(!g.length)return[];
-    const ul=el('ul');for(const x of g){const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));s.append(el('b','',x.name));if(x.cat2)s.append(tag2(x.cat2));const who=x.uid||x.mail;if(full)s.append(more(x));else if(who||x.hint){const m=el('small','sub');if(who)m.append(el('span','',who));if(x.hint)m.append(place(x.hint));s.append(m)}b.append(s);
+    const ul=el('ul');for(const x of g){const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));if(bw(x))s.append(key());s.append(el('b','',x.name));if(x.cat2)s.append(tag2(x.cat2));const who=x.uid||x.mail;if(full)s.append(more(x));else if(who||x.hint){const m=el('small','sub'),h=bw(x)?'':x.hint;if(who)m.append(el('span','',who));if(h)m.append(el('span','pw',h));s.append(m)}b.append(s);
       if(full);else if(off(x))b.append(el('span','tag','退会済み'));else if(x.tfa)b.append(el('span',x.tfa==='none'?'tag no':'tag',x.tfa==='none'?'2段階なし':tname(x.tfa)));b.onclick=()=>em?form(x):view(x);li.append(b);
       if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}ul.append(li)}
     const h=tint(el('h2','grp'),c);h.append(el('span','',c));return[h,ul]}));
@@ -246,7 +248,7 @@ $('mode').onclick=()=>{em=!em;draw()};
 
 // ---- 見る ----
 const copy=async(t,n)=>{try{await navigator.clipboard.writeText(t);toast(n+'をコピーしました')}catch{toast('コピーできませんでした。長押しで選んでください')}};
-const view=x=>{$('vt').textContent=x.name;tint($('vt'),x.cat);$('vt').classList.toggle('off',off(x));
+const view=x=>{$('vt').textContent=x.name;if(bw(x))$('vt').prepend(key());tint($('vt'),x.cat);$('vt').classList.toggle('off',off(x));
   const L=[['カテゴリ',x.cat],['カテゴリ2',x.cat2],['ログインID',x.uid,1],['登録メール',x.mail,1],['2段階認証・パスキー',tname(x.tfa)],['パスワードの場所・ヒント',x.hint],['ログインページ',x.url,2],['登録日',jday(x.since)],['退会日',jday(x.left)],['メモ',x.memo]];
   $('vl').replaceChildren(...L.filter(l=>l[1]).map(([n,v,k])=>{const d=el('div'),w=el('dd');w.append(n==='カテゴリ'?tint(el('span','kc',v),v):n==='カテゴリ2'?tag2(v):v);d.append(el('dt','',n),w);
     if(k===1){const b=el('button','btn sm','コピー');b.setAttribute('aria-label',n+'をコピー');b.onclick=()=>copy(v,n);d.append(b)}
