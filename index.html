@@ -116,7 +116,7 @@ input::-webkit-date-and-time-value{text-align:start}
 #glist button{min-height:42px;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}#glist :focus-visible{outline-offset:-3px;border-radius:8px}#glist [data-m]{color:var(--sub)}#glist button:disabled{opacity:.25}
 #glist .g{display:flex;align-items:center;gap:10px;padding:4px 0 4px 12px;text-align:start;overflow-wrap:anywhere}#glist .g span{flex:1}#glist .g small{flex:none;font-size:11px}#glist .g i{flex:none;width:16px;height:16px;border-radius:4px;background:var(--k)}
 .sheet:has(>.fl){padding-bottom:0}.fl{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}.fl .fab{position:relative;inset:auto;pointer-events:auto}
-.cs{padding:10px 12px}#csl{font-size:12px;color:var(--sub)}#csw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}#csw button{height:36px;border:2px solid transparent;border-radius:6px;background:var(--k) content-box;padding:3px;cursor:pointer}#csw [aria-pressed=true]{border-color:var(--ink)}.cs+.fr{border-top:1px solid var(--line)}#ccol{padding:8px 12px 8px 10px}
+.cs{padding:10px 12px}:is(#csl,#cinl){font-size:12px;color:var(--sub)}#cin{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0 0;padding:0}#cin li{padding:2px 8px;border-radius:6px;background:var(--bg);line-height:1.5;overflow-wrap:anywhere}#cin .off{color:var(--gone);text-decoration:line-through}#csw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}#csw button{height:36px;border:2px solid transparent;border-radius:6px;background:var(--k) content-box;padding:3px;cursor:pointer}#csw [aria-pressed=true]{border-color:var(--ink)}.cs+.fr{border-top:1px solid var(--line)}#ccol{padding:8px 12px 8px 10px}
 </style></head><body>
 <header><h1>パスワード管理台帳</h1></header>
 <main>
@@ -157,6 +157,7 @@ input::-webkit-date-and-time-value{text-align:start}
 
 <dialog id="cedlg" class="pop" aria-labelledby="cet"><div class="sheet"><form id="cef" novalidate autocomplete="off"><div class="eh"><div><button class="btn" type="button" id="cecl">やめる</button><h2 id="cet" tabindex="-1"></h2><button class="btn main">保存</button></div><p class="err" id="cerr" role="alert" hidden></p></div>
 <div class="card"><div class="fr"><label for="cnm">名前</label><input id="cnm" maxlength="20" autocomplete="off"></div></div>
+<div class="card cs" id="cinb"><span id="cinl"></span><ul id="cin" aria-labelledby="cinl"></ul></div>
 <div class="card"><div class="cs"><span id="csl">色</span><div id="csw" role="group" aria-labelledby="csl"></div></div><div class="fr"><label for="ccol">ほかの色を選ぶ</label><input id="ccol" type="color"></div></div>
 <div id="cdb"><div class="card" id="cmvb"><div class="fr"><label for="cmv">削除時の移し先</label><select id="cmv"></select></div></div>
 <button class="btn wide" type="button" id="cdel">このカテゴリを削除</button></div></form></div></dialog>
@@ -351,6 +352,10 @@ const gmove=(n,m)=>{try{const o=now(),l=[...G.list(o)],i=l.findIndex(c=>c.name==
 const csel=v=>{$('ccol').value=v;$('csw').replaceChildren(...PAL.map((c,i)=>{const b=el('button');b.type='button';b.style.setProperty('--k',c);b.setAttribute('aria-label','色'+(i+1));b.setAttribute('aria-pressed',c===v);b.onclick=()=>{csel(c);$('csw').children[i].focus()};return b}))};
 const cfail=(t,e)=>{$('cerr').textContent=t;$('cerr').hidden=!t;e?.focus()};
 const copen=c=>{ced=c?.name||null;cfail('');$('cet').textContent=G.t+(c?'を編集':'を追加');$('cnm').value=ced||'';csel(c?c.color:PAL.find(p=>!G.list().some(x=>x.color===p))||PAL[0]);
+  
+  // このカテゴリに入っている登録の名前。退会したものは最後に、取り消し線で出す
+  const L=c?items.filter(x=>x[G.f]===ced).sort((a,b)=>off(a)-off(b)||a.name.localeCompare(b.name,'ja')):[];
+  $('cinb').hidden=!c;$('cinl').textContent=L.length?'登録されているもの '+L.length+'件':'登録されているものはありません';$('cin').hidden=!L.length;$('cin').replaceChildren(...L.map(x=>el('li',off(x)?'off':'',x.name)));
   $('cdb').hidden=!c;$('cmvb').hidden=!c||!cn(ced);$('cmv').replaceChildren(new Option('選んでください',''),...(G===G2?[new Option('なし(空欄にする)','\n')]:[]),...G.list().filter(x=>x.name!==ced).map(x=>new Option(x.name,x.name)));cwas=cval();open('cedlg','cet')};
 const gopen=g=>{G=g;$('gt').textContent=g.t+'を編集';gdraw();open('gdlg','gt')};$('gbtn').onclick=()=>gopen(G1);$('gbtn2').onclick=()=>gopen(G2);$('gcl').onclick=()=>$('gdlg').close();$('gadd').onclick=()=>copen();$('ccol').oninput=()=>csel($('ccol').value);$('cecl').onclick=()=>$('cedlg').close();
 back($('gdlg'),()=>true);back($('cedlg'),()=>cval()===cwas||lose());
