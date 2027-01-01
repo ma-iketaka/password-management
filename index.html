@@ -69,7 +69,9 @@ dialog p{margin:6px 0}
 #flt i{display:inline-block;width:9px;height:9px;margin-inline-end:5px;border-radius:3px;background:var(--k)}#flt [aria-pressed=true] i{box-shadow:0 0 0 1.5px #fff}
 .top{display:flex;gap:8px}.top{align-items:center;gap:4px}#q{height:36px;padding:0 12px;border:0;border-radius:10px;font-size:14px}.top .btn{background:none;flex:none;min-height:36px;min-width:46px;padding:0 9px;border:0;border-radius:10px;font-size:13px}.top [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
 /* 一覧の行。右のボタンでログインページを開く */
-#list li{display:flex;align-items:center;border-inline-start:5px solid var(--k);border-bottom:1px solid var(--line)}#list .row{flex:1;border:0}
+#list li{display:flex;flex-wrap:wrap;align-items:center;border-inline-start:5px solid var(--k);border-bottom:1px solid var(--line)}#list .row{flex:1;border:0}
+/* 1つのIDで使うサービスのページ。行の下に並べ、押すとそのページを開く */
+.pgs{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:0 14px;margin:-4px 0 0;padding-inline-start:8px;font-size:12px}.pgs>*{display:flex;align-items:center;min-height:34px;overflow-wrap:anywhere}.pgs a{color:var(--claret);font-weight:700;text-underline-offset:3px}.pgs span{color:var(--sub)}.off .pgs>*{color:var(--gone)}
 .go{flex:none;display:grid;place-items:center;min-width:52px;min-height:44px;margin-inline-start:4px;color:var(--claret);font-size:13px;font-weight:700;text-underline-offset:3px}
 /* 見出しと検索としぼりこみは、一覧を動かしても上に残す。--hは見出しの高さ(余白10+字20+余白9+線3) */
 :root{--h:calc(42px + env(safe-area-inset-top,0px))}header{position:sticky;top:0;z-index:1;height:var(--h)}h1{line-height:20px}
@@ -82,17 +84,21 @@ dialog p{margin:6px 0}
 /* 下へなぞって閉じられることを示す、上の短い線 */
 .eh::before,dialog:not(.pop)::before{content:"";position:absolute;top:4px;left:50%;translate:-50%;width:36px;height:4px;border-radius:2px;background:var(--sub);opacity:.4}
 /* 編集画面。3つのまとまりに分け、項目名を左、入力を右に置く。やめると保存は上に残す。候補(.chips)は、押した項目のものだけ出す */
-:is(#dlg,#gdlg,#cedlg,#pdlg) .sheet{font-size:12px;padding-top:0}
+:is(#dlg,#gdlg,#cedlg,#pdlg,#mdlg) .sheet{font-size:12px;padding-top:0}
 .eh{position:sticky;top:0;z-index:1;margin:0 -16px;padding:8px 16px;background:var(--bg)}.eh>div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.eh h2{font-size:14px}.eh .btn{min-height:40px;padding:4px 14px;font-size:13px;justify-self:start}.eh .main{justify-self:end}.eh .btn:not(.main){background:none;padding-inline:0 14px}.eh .err{margin:6px 0 0;font-size:12px}
 .card{margin:4px 0 12px;background:var(--field);border-radius:10px;overflow:hidden}
 .fr{display:grid;grid-template-columns:100px 1fr auto;align-items:center;padding-inline-start:12px}.fr+.fr{border-top:1px solid var(--line)}
 .fr label{margin:0;font-size:12px;color:var(--sub)}.fr :is(input,select,textarea){height:42px;padding:0 12px 0 10px;border:0;border-radius:0;background:none;font-size:12px}.fr textarea{height:64px;padding-block:12px;line-height:1.5}
 .fr :focus-visible{outline-offset:-3px;border-radius:8px}.fr ::placeholder{color:var(--sub);opacity:.75}
-.cp{min-height:42px;padding:0 12px;border:0;background:none;color:var(--claret);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.cp,.pga,.px{min-height:42px;padding:0 12px;border:0;background:none;color:var(--claret);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .fr .chips{grid-column:1/-1;margin:0;padding:0 12px 8px 0}.fr .chips button{height:34px;padding:0 11px;font-size:12px}.fr:not(.on) .chips{display:none}
 #hk .key{margin:0 14px 0 0;font-size:14px}
 .note{margin:-6px 0 12px 12px!important;font-size:11px;color:var(--sub)}
-:is(#del,#cdel){min-height:40px;margin:0;border:0;color:var(--claret);font-size:12px}
+:is(#del,#cdel,#mgo){min-height:40px;margin:0;border:0;color:var(--claret);font-size:12px}
+/* 同じIDで使うサービスの欄 */
+.pg{grid-template-columns:110px minmax(0,1fr) 42px;padding-inline-start:2px}.pg .px{padding:0;font-size:16px;color:var(--sub)}.pga{width:100%;text-align:start}#pgl:not(:empty)+.pga{border-top:1px solid var(--line)}
+/* まとめる相手を選ぶ画面 */
+.mh{margin:0 0 4px 12px!important;font-size:11px;color:var(--sub)}.mr{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:center;min-height:46px;margin:0;padding:5px 12px;font-size:13px;font-weight:400;cursor:pointer}.mr+.mr{border-top:1px solid var(--line)}.mr input{-webkit-appearance:auto;appearance:auto;width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--teal)}.mr small{display:block;font-size:11px;color:var(--sub);overflow-wrap:anywhere}.mr .ng{color:var(--claret);font-weight:700}
 /* カテゴリの札(.kc)とカテゴリ2の札(.k2)。マネーマネジメントと同じく、カテゴリは四角い色付き、カテゴリ2は丸くてうすい色 */
 #list .row b{display:inline}.kc{display:inline-block;padding:0 5px;border-radius:4px;background:var(--k);color:var(--t,#fff);font-weight:500;line-height:1.35}.k2{display:inline-block;padding:0 6px;border-radius:9px;background:color-mix(in srgb,var(--k) 20%,transparent);color:inherit;font-size:11px;font-style:normal;font-weight:400;line-height:1.35}
 /* 詳細を出しているときの、一覧の中の項目 */
@@ -115,7 +121,7 @@ dialog p{margin:6px 0}
 input::-webkit-date-and-time-value{margin:0;height:42px;line-height:42px;text-align:start}
 .off :is(.k2,.kc,.pt){background:none;color:var(--gone);box-shadow:inset 0 0 0 1px}
 /* ボタンは枠を付けず、薄い背景だけにする。カードの上では、地の色を背景にして見分ける */
-:is(#bk,#cte) .btn{min-height:36px;font-size:13px}#cte .btn{padding-inline:10px}.fr .chips button:not([aria-pressed=true]){background:var(--bg)}:is(#del,#cdel,#toast .btn){background:none}/* カテゴリの編集。マネーマネジメントと同じ作り */
+:is(#bk,#cte) .btn{min-height:36px;font-size:13px}#cte .btn{padding-inline:10px}.fr .chips button:not([aria-pressed=true]){background:var(--bg)}:is(#del,#cdel,#mgo,#toast .btn){background:none}/* カテゴリの編集。マネーマネジメントと同じ作り */
 #cte{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:12px 0 0}
 #glist{list-style:none;margin:0;padding:0}#glist li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;border:0}#glist li+li{border-top:1px solid var(--line)}
 #glist button{min-height:42px;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}#glist :focus-visible{outline-offset:-3px;border-radius:8px}#glist [data-m]{color:var(--sub)}#glist button:disabled{opacity:.25}
@@ -150,12 +156,19 @@ input::-webkit-date-and-time-value{margin:0;height:42px;line-height:42px;text-al
 <div class="fr"><label for="hint">ログイン方法</label><input id="hint" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hn"><span id="hk" role="status"></span><div class="chips" id="hs" role="group" aria-label="ログイン方法の候補"></div></div>
 </div>
 <p class="note" id="hn">パターンは記号だけを残します。パスワードそのものは書かないでください。「Bitwarden」を選ぶと、一覧にも🔑が付きます。</p>
+<div class="card" id="pgb"><div id="pgl" role="group" aria-label="このIDで使うサービス"></div><button class="pga" type="button" id="pga">＋ 同じIDで使うサービスのページを追加</button></div>
 <div class="card">
 <div class="fr"><label for="since">更新日</label><input id="since" type="date"></div>
 <div class="fr"><label for="left">退会日</label><input id="left" type="date"></div>
-<div class="fr"><label for="memo">メモ</label><textarea id="memo" maxlength="520"></textarea></div>
+<div class="fr"><label for="memo">メモ</label><textarea id="memo" maxlength="2000"></textarea></div>
 </div>
-<button class="btn wide" type="button" id="del">このアカウントを削除</button></form></div></dialog>
+<button class="btn wide" type="button" id="mgo">ほかの登録をここにまとめる</button><button class="btn wide" type="button" id="del">このアカウントを削除</button></form></div></dialog>
+
+<dialog id="mdlg" class="pop" aria-labelledby="mt"><div class="sheet"><form id="mf" novalidate autocomplete="off"><div class="eh"><div><button class="btn" type="button" id="mcl">やめる</button><h2 id="mt" tabindex="-1">登録をまとめる</h2><button class="btn main" id="mok">まとめる</button></div><p class="err" id="merr" role="alert" hidden></p></div>
+<div class="card"><div class="fr"><label for="mnm">まとめた後の名前</label><input id="mnm" maxlength="60" autocomplete="off"></div></div>
+<p class="note">同じIDとパスワードで入るものだけを選んでください。選んだ登録は消え、名前とページはここに残ります。ID・メール・メモなどの違うところは、メモに書き足します。</p>
+<div class="card"><div class="fr"><label for="mq">探す</label><input id="mq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="名前・ID"></div></div>
+<div id="ml"></div></form></div></dialog>
 
 <dialog id="gdlg" class="pop" aria-labelledby="gt"><div class="sheet"><div class="eh"><div><button class="btn" id="gcl">閉じる</button><h2 id="gt" tabindex="-1">カテゴリを編集</h2></div></div>
 <div class="card"><ul id="glist"></ul></div><p class="note">押すと、名前や色を変えられます。↑↓で並び順を変えられます。</p><div class="fl"><button class="btn main fab" id="gadd" aria-label="カテゴリを追加"></button></div></div></dialog>
@@ -217,7 +230,7 @@ const NP='-',PATS=['A','B','C','D','E'],pt=t=>({1:'A',2:'B',3:'C'})[t]||(t===NP|
 const PCOL={A:'#c81e1e',B:'#1d4ed8',C:'#15803d',D:'#ffc400',E:'#7e22ce'};
 const nopat=x=>!x.pat&&!off(x);
 const HINTS=['Bitwarden','Bitwarden(パスキーのみ)','iPhoneの「パスワード」','パスキーのみ','Googleでログイン','Appleでログイン','LINEでログイン'];
-const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:520};
+const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:2000};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 // iPhoneは16pxより小さい入力欄を押すと画面が拡大するので、それを止める(iPhoneでは指での拡大は今までどおりできる)
 if(phone&&!/Android/.test(navigator.userAgent))document.querySelector('meta[name=viewport]').content+=',maximum-scale=1';
@@ -238,6 +251,9 @@ const jday=t=>t.replace(/-/g,'/');
 const off=x=>!!x.left&&x.left<=iso(new Date);
 
 // ---- 保存 ----
+// 1つのIDで使うサービスのページ。名前とURLの組で、どちらか片方だけでもよい
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}};
+const pgclean=a=>(Array.isArray(a)?a:[]).map(p=>{const url=typeof p?.url==='string'?link(p.url)||'':'';return{name:(typeof p?.name==='string'?p.name.trim().slice(0,LIM.name):'')||host(url),url}}).filter(p=>p.name).slice(0,40);
 // 1件ずつ確かめ、決まった項目だけを取り出す。使えないものは null
 const clean=x=>{if(!x||typeof x!=='object')return null;
   // 前にメモへ「種類:○○」と書いて取り込んだものは、カテゴリ2へ移す
@@ -245,7 +261,7 @@ const clean=x=>{if(!x||typeof x!=='object')return null;
   const o={id:/^[\w-]{1,60}$/.test(x.id)?x.id:id()};
   for(const k in LIM)o[k]=typeof x[k]==='string'?x[k].trim().slice(0,LIM[k]):'';
   if(!o.name)return null;
-  o.cat=nm(x.cat)||'その他';o.cat2=nm(x.cat2);o.pat=pt(x.pat);if(Object.hasOwn(TFA,x.tfa))o.memo+=(o.memo?'\n':'')+'2段階認証:'+TFA[x.tfa];o.url=typeof x.url==='string'?link(x.url)||'':'';o.since=day(x.since);o.left=day(x.left);return o};
+  o.cat=nm(x.cat)||'その他';o.cat2=nm(x.cat2);o.pat=pt(x.pat);if(Object.hasOwn(TFA,x.tfa))o.memo+=(o.memo?'\n':'')+'2段階認証:'+TFA[x.tfa];o.url=typeof x.url==='string'?link(x.url)||'':'';o.since=day(x.since);o.left=day(x.left);const g=pgclean(x.pages);if(g.length)o.pages=g;return o};
 const read=()=>{const t=store.getItem(KEY);if(!t){cats=DEF;cats2=null;pats={};return[]}const d=JSON.parse(t),v=d.items.map(clean);if(v.includes(null))throw Error('data');cats=fit(v,cclean(d.cats)||DEF);cats2=cclean(d.cats2);pats=pclean(d.pats);return v};
 // 別の画面で変えた分を消さないよう、書く直前に読み直す(カテゴリも一緒に最新になる)
 const now=()=>store?read():items;
@@ -279,9 +295,10 @@ const isrc=u=>{const h=new URL(u).hostname,p=h.split('.'),q=p.slice(1),a=['https
   if(p[0]!=='www'&&q.length>1&&!(q.length===2&&q[1].length===2&&q[0].length<4))a.push('https://www.'+q.join('.')+'/favicon.ico');
   return[...a,GI+encodeURIComponent(h)]};
 // 一覧を描き直しても取り直さないよう、一度作った印はそのまま使い回す
-const icon=x=>{const k=x.url+'\n'+x.name,o=IEL.get(x.id);if(o?.k===k)return o.e;const e=mkico(x);IEL.set(x.id,{k,e});return e};
-const mkico=x=>{const e=el('span','ico',[...x.name][0]);e.setAttribute('aria-hidden','true');if(!x.url)return e;
-  const a=isrc(x.url),h=a[0];if(!ICO.has(h))ICO.set(h,0);if(!a[ICO.get(h)])return e;
+const purl=x=>x.url||x.pages?.find(p=>p.url)?.url||'';
+const icon=x=>{const k=purl(x)+'\n'+x.name,o=IEL.get(x.id);if(o?.k===k)return o.e;const e=mkico(x);IEL.set(x.id,{k,e});return e};
+const mkico=x=>{const e=el('span','ico',[...x.name][0]);e.setAttribute('aria-hidden','true');if(!purl(x))return e;
+  const a=isrc(purl(x)),h=a[0];if(!ICO.has(h))ICO.set(h,0);if(!a[ICO.get(h)])return e;
   const m=new Image(16,16);m.alt='';m.loading='lazy';m.decoding='async';m.referrerPolicy='no-referrer';let i=ICO.get(h);
   const next=()=>{if(!navigator.onLine){IEL.delete(x.id);return m.remove()}i++;if(ICO.get(h)<i)ICO.set(h,i);if(a[i])m.src=a[i];else m.remove()};
   // 読めるまでは隠しておき、読めたら頭文字と入れかえる
@@ -304,10 +321,11 @@ const draw=()=>{
   const sx=$('flt').scrollLeft;
   $('flt').replaceChildren(...F.map(([k,t,n],i)=>{const p=k.startsWith('\np')&&PCOL[t],b=chip(p?String(n):t+' '+n,k===filt,()=>{filt=k;draw();head();$('flt').children[i]?.focus()});if(cats.some(c=>c.name===k))b.prepend(tint(el('i'),k));if(p){b.prepend(ptag(t));b.setAttribute('aria-label','パターン'+t+' '+n+'件')}return b}));$('flt').scrollLeft=sx;
   const r2=new Map(list2().map((c,i)=>[c.name,i])),w=norm($('q').value).split(/\s+/).filter(Boolean);
-  const hit=items.filter(x=>(!filt||(filt==='\nx'?off(x):filt==='\nn'?nopat(x):filt.startsWith('\np')?x.pat===filt.slice(2):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.pat&&'パターン'+(x.pat===NP?'なし':x.pat),x.uid,x.mail,x.hint,x.memo,x.url].join('\n')).includes(q)));
+  const hit=items.filter(x=>(!filt||(filt==='\nx'?off(x):filt==='\nn'?nopat(x):filt.startsWith('\np')?x.pat===filt.slice(2):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.pat&&'パターン'+(x.pat===NP?'なし':x.pat),x.uid,x.mail,x.hint,x.memo,x.url,...(x.pages||[]).flatMap(p=>[p.name,p.url])].join('\n')).includes(q)));
   $('list').replaceChildren(...cats.flatMap(({name:c})=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||r2.get(a.cat2)-r2.get(b.cat2)||a.name.localeCompare(b.name,'ja'));return g.map(x=>{const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));s.append(icon(x),el('b','',x.name));const m=el('small','sub');m.append(el('span','kc',c));if(x.cat2)m.append(tag2(x.cat2));if(x.pat&&x.pat!==NP)m.append(phint(x.pat));if(!full&&x.hint)m.append(place(x,'pw'));s.append(m);if(full)s.append(more(x));b.append(s);
       if(full);else if(off(x))b.append(el('span','tag','退会済み'));b.onclick=()=>form(x);li.append(b);
-      if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}return li})}));
+      if(x.url){const a=el('a','go','開く');a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',x.name+'のログインページを開く');li.append(a)}
+      if(x.pages){const d=el('div','pgs');d.append(...x.pages.map(p=>{const a=el(p.url?'a':'span','',p.name);if(p.url){a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',p.name+'のページを開く')}return a}));li.append(d)}return li})}));
   $('none').hidden=!!hit.length};
 // しぼりこみを変えたら、一覧の先頭から見せる
 const head=()=>{const d=$('list').getBoundingClientRect().top-$('bar').getBoundingClientRect().bottom;if(d<0)scrollBy(0,d)};
@@ -323,13 +341,18 @@ const CP=[['uid','ログインID'],['mail','登録メール']].map(([k,n])=>{con
 const FIELDS=['name','cat','cat2','uid','mail','pat','hint','url','since','left','memo'];
 const fail=(t,e)=>{$('err').textContent=t;$('err').hidden=!t;e?.focus()};
 // 開いたときの内容。後ろを押して閉じるときに、書きかけがないかを比べる
-let was='';const vals=()=>JSON.stringify(FIELDS.map(k=>$(k).value));
+let was='';const vals=()=>JSON.stringify([FIELDS.map(k=>$(k).value),pgval()]);
+const pgval=()=>[...$('pgl').children].map(d=>{const[a,b]=d.querySelectorAll('input');return{name:a.value.trim(),url:b.value.trim()}}).filter(p=>p.name||p.url);
+const pgrow=p=>{const d=el('div','fr pg'),a=el('input'),b=el('input'),c=el('button','px','×');a.maxLength=LIM.name;a.placeholder='サービス名';a.setAttribute('aria-label','サービス名');b.type='url';b.inputMode='url';b.maxLength=2000;b.placeholder='https://';b.setAttribute('aria-label','ページのURL');b.autocapitalize='off';a.autocomplete=b.autocomplete='off';a.value=p?.name||'';b.value=p?.url||'';
+  c.type='button';c.setAttribute('aria-label','このページを外す');c.onclick=()=>{d.remove();$('pga').focus()};d.append(a,b,c);$('pgl').append(d);return a};
+$('pga').onclick=()=>pgrow().focus();
 // 一覧で鍵の印が付く内容のときは、入力欄の右にも🔑を出す
 // 選んだパターンの色の丸を、欄の右に出す
 const pkey=()=>{const t=$('pat').value;$('pk').replaceChildren(...PCOL[t]?[ptag(t)]:[])};$('pat').onchange=pkey;
 const hkey=()=>{$('hk').replaceChildren(...bw({hint:$('hint').value})?[key()]:[])};$('hint').oninput=hkey;
 const form=x=>{edit=x?.id||null;fail('');$('pat').replaceChildren(new Option('未設定',''),...PATS.map(t=>new Option(t+(pats[t]?'('+pats[t]+')':''),t)),new Option('パターンなし',NP));$('cat').replaceChildren(...cats.map(c=>new Option(c.name,c.name)));$('dt').textContent=x?'アカウントを編集':'アカウントを追加';
   for(const k of FIELDS)$(k).value=x?x[k]:k==='cat'?(cats.some(c=>c.name===filt)?filt:cats[0].name):'';
+  $('pgl').replaceChildren();x?.pages?.forEach(pgrow);$('mgo').hidden=!x||off(x)||!items.some(y=>y.id!==x.id&&!y.left);
   const used=k=>{const m=new Map;for(const i of items)if(i[k])m.set(i[k],(m.get(i[k])||0)+1);return[...m].sort((a,b)=>b[1]-a[1]).map(a=>a[0])};
   const top=used('mail').slice(0,5);
   $('cs').replaceChildren(...[...new Set([...used('cat2'),...cats2?cats2.map(c=>c.name):K2])].map(t=>chip(t,null,()=>$('cat2').value=t)));
@@ -362,8 +385,9 @@ back($('dlg'),()=>vals()===was||lose());for(const i of['idlg','bdlg'])back($(i),
 $('f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(FIELDS.map(k=>[k,$(k).value]));
   if(!v.name.trim())return fail('サービス名を入れてください。',$('name'));
   if(link(v.url)===null)return fail('ログインページは https:// で始まる形で入れてください。',$('url'));
+  const pages=pgval(),bad=pages.findIndex(p=>link(p.url)===null);if(bad>=0)return fail('サービスのページは https:// で始まる形で入れてください。',[...$('pgl').querySelectorAll('input[type=url]')].find(i=>link(i.value)===null));
   for(const k of['since','left'])if($(k).validity.badInput||v[k]&&!day(v[k]))return fail('日付を正しく入れてください。',$(k));
-  try{const o=clean({...v,id:edit||id()}),n=now();write(n.some(x=>x.id===o.id)?n.map(x=>x.id===o.id?o:x):[...n,o])}catch{return fail('この端末に保存できませんでした。')}
+  try{const o=clean({...v,pages,id:edit||id()}),n=now();write(n.some(x=>x.id===o.id)?n.map(x=>x.id===o.id?o:x):[...n,o])}catch{return fail('この端末に保存できませんでした。')}
   $('dlg').close();toast('保存しました')};
 $('del').onclick=()=>{try{const o=now(),x=o.find(i=>i.id===edit);write(o.filter(i=>i.id!==edit));$('dlg').close();toast((x?'「'+x.name+'」':'')+'を削除しました',[o,cats,cats2])}catch{fail('削除できませんでした。')}};
 
@@ -400,6 +424,34 @@ $('cdel').onclick=()=>{try{const o=now(),c=cats,d=cats2,l=G.list(o),v=$('cmv').v
   G.put(o.map(x=>x[G.f]===ced?{...x,[G.f]:to}:x),l.filter(x=>x.name!==ced));
   // 一覧を開いたままだと「元に戻す」を押せないので、両方とも閉じる
   $('cedlg').close();$('gdlg').close();toast('「'+ced+'」を削除しました'+(n?'('+n+'件を'+(to?'移動':'空欄に')+')':''),[o,c,d])}catch{cfail('削除できませんでした。もう一度押してください。')}};
+
+// ---- 登録をまとめる ----
+// IDが同じ、サイトの持ち主が同じ、名前に同じ「○○ID」が入っているものを、先に出す
+const base=u=>{const p=host(u).split('.');return p.slice(p.length>2&&p.at(-1).length===2&&p.at(-2).length<4?-3:-2).join('.')};
+const urls=x=>[x.url,...(x.pages||[]).map(p=>p.url)].filter(Boolean),idn=x=>[x.name,...(x.pages||[]).map(p=>p.name)].flatMap(t=>t.normalize('NFKC').match(/[^\s()\/・]+ID/g)||[]);
+const kin=(x,y)=>!!x.uid&&!x.uid.includes('@')&&x.uid===y.uid||urls(x).some(u=>urls(y).some(v=>base(u)===base(v)))||idn(x).some(t=>idn(y).includes(t));
+// xにysをまとめた1件を作る。xの内容を残し、空いている欄はysで埋め、違うところはメモに書き足す
+const merge=(x,ys,name)=>{const pg=y=>y.pages?[...(y.url?[{name:y.name,url:y.url}]:[]),...y.pages]:[{name:y.name,url:y.url}];
+  const o={...x,name,url:'',pages:[x,...ys].flatMap(pg)};
+  for(const k of['cat2','uid','mail','pat','hint'])o[k]=x[k]||ys.find(y=>y[k])?.[k]||'';
+  o.since=x.since||ys.map(y=>y.since).sort().at(-1)||'';
+  const N={uid:'ID',mail:'メール',pat:'パターン',hint:'ログイン方法'};
+  const add=ys.map(y=>[...Object.keys(N).filter(k=>y[k]&&y[k]!==o[k]).map(k=>N[k]+':'+(y[k]===NP?'なし':y[k])),y.memo].filter(Boolean).join('\n')).map((t,i)=>t&&'【'+ys[i].name+'】'+t);
+  o.memo=[x.memo,...add].filter(Boolean).join('\n');return o};
+let mon=new Set;const mfail=t=>{$('merr').textContent=t;$('merr').hidden=!t};
+const mdraw=()=>{const x=items.find(i=>i.id===edit);if(!x)return;const w=norm($('mq').value).split(/\s+/).filter(Boolean);
+  const L=items.filter(y=>y.id!==edit&&!y.left&&(mon.has(y.id)||w.every(q=>norm([y.name,y.uid,y.mail,...(y.pages||[]).map(p=>p.name),...urls(y)].join('\n')).includes(q)))).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+  const box=(t,l)=>{if(!l.length)return[];const c=el('div','card');c.append(...l.map(y=>{const e=el('label','mr'),i=el('input'),s=el('span');i.type='checkbox';i.checked=mon.has(y.id);i.onchange=()=>{i.checked?mon.add(y.id):mon.delete(y.id);mok()};
+    s.append(el('span','',y.name),el('small','',[y.uid||y.mail,host(purl(y))].filter(Boolean).join(' ・ ')));if(x.uid&&y.uid&&x.uid!==y.uid)s.append(el('small','ng','IDが違います'));e.append(i,s);return e}));return[el('p','mh',t),c]};
+  const k=L.filter(y=>kin(x,y)),o=L.filter(y=>!kin(x,y));$('ml').replaceChildren(...box('同じIDかもしれないもの',k),...box(k.length?'そのほか':'登録',o),...L.length?[]:[el('p','note','あてはまる登録はありません。')]);mok()};
+const mok=()=>{$('mok').textContent=mon.size?mon.size+1+'件をまとめる':'まとめる';$('mok').disabled=!mon.size};
+$('mgo').onclick=()=>{if(vals()!==was){fail('先に「保存」してから、もう一度開いてまとめてください。');$('dlg').querySelector('.sheet').scrollTop=0;return}
+  const x=items.find(i=>i.id===edit);if(!x)return;mon=new Set;mfail('');$('mq').value='';$('mnm').value=x.name;mdraw();open('mdlg','mt')};
+$('mq').oninput=mdraw;$('mcl').onclick=()=>$('mdlg').close();back($('mdlg'),()=>!mon.size||confirm('まだまとめていません。閉じますか?'));
+$('mf').onsubmit=e=>{e.preventDefault();if(!mon.size)return;const name=$('mnm').value.trim();if(!name){mfail('まとめた後の名前を入れてください。');return $('mnm').focus()}
+  try{const o=now(),x=o.find(i=>i.id===edit),ys=o.filter(y=>mon.has(y.id));if(!x||ys.length!==mon.size)return mfail('ほかの画面で登録が変わりました。閉じてやり直してください。');
+    const m=merge(x,ys,name);if(m.memo.length>LIM.memo||m.pages.length>40)return mfail('まとめるとメモかページが多くなりすぎます。数を減らしてください。');
+    write(o.filter(y=>!mon.has(y.id)).map(y=>y.id===edit?clean(m):y));$('mdlg').close();$('dlg').close();toast(ys.length+1+'件をまとめました',[o,cats,cats2])}catch{mfail('この端末に保存できませんでした。')}};
 
 // ---- パターンのヒント ----
 $('pl').append(...PATS.map(t=>{const d=el('div','fr'),l=el('label'),i=el('input');l.append(ptag(t));l.htmlFor=i.id='p'+t;i.maxLength=60;i.autocomplete='off';i.autocapitalize='off';i.spellcheck=false;i.placeholder='なし';i.setAttribute('aria-describedby','pn');d.append(l,i);return d}));
