@@ -114,6 +114,8 @@ dialog p{margin:6px 0}
 .ico{display:inline-grid;place-items:center;width:16px;height:16px;margin-inline-end:5px;border-radius:4px;overflow:hidden;vertical-align:top;background:rgba(128,128,128,.22);color:var(--sub);font-size:10px;line-height:1}.ico img{display:block;width:16px;height:16px;object-fit:contain;background:#fff}.ico .wait{position:absolute;opacity:0}.off .ico{filter:grayscale(1);opacity:.6}
 /* 一覧の文字は、ほかの画面より一回り小さくする */
 #list .row{font-size:13px;min-height:40px;padding-block:4px}#list :is(.row small,.tag,.k2,.kc){font-size:10px}#list .go{font-size:12px;min-height:40px}
+/* 確認・予定の印。退会したものでも目立つよう、色を残す */
+.tags{display:grid;justify-items:end;gap:3px}.tag.chk{background:none;box-shadow:inset 0 0 0 1px var(--claret);color:var(--claret);font-weight:700}.tag.again{background:var(--teal);color:#fff;font-weight:700}
 /* 退会したもの。灰色にして取り消し線を引く */
 .off{--k:var(--gone)!important}.off :is(.row,.row small,.go){color:var(--gone)}.off :is(.row b,.pw){text-decoration:line-through}
 /* iPhoneの日付の欄は、中の文字が上に寄る。文字の行を欄と同じ高さにして、まん中に置く */
@@ -158,6 +160,7 @@ input::-webkit-date-and-time-value{margin:0;height:42px;line-height:42px;text-al
 <p class="note" id="hn">パターンは記号だけを残します。パスワードそのものは書かないでください。「Bitwarden」を選ぶと、一覧にも🔑が付きます。</p>
 <div class="card" id="pgb"><div id="pgl" role="group" aria-label="このIDで使うサービス"></div><button class="pga" type="button" id="pga">＋ 同じIDで使うサービスのページを追加</button></div>
 <div class="card">
+<div class="fr"><label for="todo">確認・予定</label><select id="todo"></select></div>
 <div class="fr"><label for="since">更新日</label><input id="since" type="date"></div>
 <div class="fr"><label for="left">退会日</label><input id="left" type="date"></div>
 <div class="fr"><label for="memo">メモ</label><textarea id="memo" maxlength="2000"></textarea></div>
@@ -230,6 +233,8 @@ const NP='-',PATS=['A','B','C','D','E'],pt=t=>({1:'A',2:'B',3:'C'})[t]||(t===NP|
 const PCOL={A:'#c81e1e',B:'#1d4ed8',C:'#15803d',D:'#ffc400',E:'#7e22ce'};
 const nopat=x=>!x.pat&&!off(x);
 const HINTS=['Bitwarden','Bitwarden(パスキーあり)','Bitwarden(パスキーのみ)','iPhoneの「パスワード」','パスキーのみ','Googleでログイン','Appleでログイン','LINEでログイン'];
+// 確認・予定の印。項目ができる前の登録は、最初だけメモの言葉から拾う
+const TODO=['要確認','再登録予定'],todo=t=>(t===TODO[0]?'❗':'')+t;
 const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:2000};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 // iPhoneは16pxより小さい入力欄を押すと画面が拡大するので、それを止める(iPhoneでは指での拡大は今までどおりできる)
@@ -261,7 +266,7 @@ const clean=x=>{if(!x||typeof x!=='object')return null;
   const o={id:/^[\w-]{1,60}$/.test(x.id)?x.id:id()};
   for(const k in LIM)o[k]=typeof x[k]==='string'?x[k].trim().slice(0,LIM[k]):'';
   if(!o.name)return null;
-  o.cat=nm(x.cat)||'その他';o.cat2=nm(x.cat2);o.pat=pt(x.pat);if(Object.hasOwn(TFA,x.tfa))o.memo+=(o.memo?'\n':'')+'2段階認証:'+TFA[x.tfa];o.url=typeof x.url==='string'?link(x.url)||'':'';o.since=day(x.since);o.left=day(x.left);const g=pgclean(x.pages);if(g.length)o.pages=g;return o};
+  o.cat=nm(x.cat)||'その他';o.cat2=nm(x.cat2);o.pat=pt(x.pat);if(Object.hasOwn(TFA,x.tfa))o.memo+=(o.memo?'\n':'')+'2段階認証:'+TFA[x.tfa];o.url=typeof x.url==='string'?link(x.url)||'':'';o.since=day(x.since);o.left=day(x.left);o.todo=x.todo===undefined?TODO.findLast(t=>o.memo.includes(t))||'':TODO.includes(x.todo)?x.todo:'';const g=pgclean(x.pages);if(g.length)o.pages=g;return o};
 const read=()=>{const t=store.getItem(KEY);if(!t){cats=DEF;cats2=null;pats={};return[]}const d=JSON.parse(t),v=d.items.map(clean);if(v.includes(null))throw Error('data');cats=fit(v,cclean(d.cats)||DEF);cats2=cclean(d.cats2);pats=pclean(d.pats);return v};
 // 別の画面で変えた分を消さないよう、書く直前に読み直す(カテゴリも一緒に最新になる)
 const now=()=>store?read():items;
@@ -313,6 +318,7 @@ const draw=()=>{
   $('full').setAttribute('aria-pressed',full);
   $('has').hidden=!items.length;$('empty').hidden=!!items.length;
   const gone=items.filter(off).length,F=[['','すべて',items.length]];
+  for(const t of TODO){const n=items.filter(x=>x.todo===t).length;if(n)F.push(['\nt'+t,todo(t),n])}
   for(const t of[...PATS,NP]){const n=items.filter(x=>x.pat===t).length;if(n)F.push(['\np'+t,ptn(t),n])}
   // まだパターンを付けていないもの。退会したものは付けなくてよいので数えない
   {const n=items.filter(nopat).length;if(n)F.push(['\nn','パターン未設定',n])}
@@ -322,9 +328,9 @@ const draw=()=>{
   const sx=$('flt').scrollLeft;
   $('flt').replaceChildren(...F.map(([k,t,n],i)=>{const p=k.startsWith('\np')&&PCOL[t],b=chip(p?String(n):t+' '+n,k===filt,()=>{filt=k;draw();head();$('flt').children[i]?.focus()});if(cats.some(c=>c.name===k))b.prepend(tint(el('i'),k));if(p){b.prepend(ptag(t));b.setAttribute('aria-label','パターン'+t+' '+n+'件')}return b}));$('flt').scrollLeft=sx;
   const r2=new Map(list2().map((c,i)=>[c.name,i])),w=norm($('q').value).split(/\s+/).filter(Boolean);
-  const hit=items.filter(x=>(!filt||(filt==='\nx'?off(x):filt==='\nn'?nopat(x):filt.startsWith('\np')?x.pat===filt.slice(2):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.pat&&'パターン'+(x.pat===NP?'なし':x.pat),x.uid,x.mail,x.hint,x.memo,x.url,...(x.pages||[]).flatMap(p=>[p.name,p.url])].join('\n')).includes(q)));
+  const hit=items.filter(x=>(!filt||(filt==='\nx'?off(x):filt==='\nn'?nopat(x):filt.startsWith('\nt')?x.todo===filt.slice(2):filt.startsWith('\np')?x.pat===filt.slice(2):x.cat===filt))&&w.every(q=>norm([x.name,x.cat2,x.pat&&'パターン'+(x.pat===NP?'なし':x.pat),x.uid,x.mail,x.hint,x.todo,x.memo,x.url,...(x.pages||[]).flatMap(p=>[p.name,p.url])].join('\n')).includes(q)));
   $('list').replaceChildren(...cats.flatMap(({name:c})=>{const g=hit.filter(x=>x.cat===c).sort((a,b)=>off(a)-off(b)||!a.cat2-!b.cat2||r2.get(a.cat2)-r2.get(b.cat2)||a.name.localeCompare(b.name,'ja'));return g.map(x=>{const li=tint(el('li'),c),b=el('button','row'),s=el('span');li.classList.toggle('off',off(x));s.append(icon(x),el('b','',x.name));const m=el('small','sub');m.append(el('span','kc',c));if(x.cat2)m.append(tag2(x.cat2));if(x.pat&&x.pat!==NP)m.append(phint(x.pat));if(!full&&x.hint)m.append(place(x,'pw'));s.append(m);if(full)s.append(more(x));b.append(s);
-      if(full);else if(off(x))b.append(el('span','tag','退会済み'));b.onclick=()=>form(x);li.append(b);
+      {const t=el('span','tags');if(x.todo)t.append(el('span','tag '+(x.todo===TODO[0]?'chk':'again'),todo(x.todo)));if(!full&&off(x))t.append(el('span','tag','退会済み'));if(t.firstChild)b.append(t)}b.onclick=()=>form(x);li.append(b);
       if(x.url)li.append(golink(x.url,x.name+'のログインページを開く'));
       if(x.pages){const d=el('ul','pgs');d.append(...x.pages.map((p,i)=>{const r=el('li');r.append(icon({id:x.id+'/'+i,name:p.name,url:p.url}),el('b','',p.name));if(p.url)r.append(golink(p.url,p.name+'のページを開く'));return r}));li.append(d)}return li})}));
   $('none').hidden=!!hit.length};
@@ -339,7 +345,8 @@ const copy=async(t,n)=>{try{await navigator.clipboard.writeText(t);toast(n+'を�
 const CP=[['uid','ログインID'],['mail','登録メール']].map(([k,n])=>{const b=$(k).nextElementSibling;b.setAttribute('aria-label',n+'をコピー');b.onclick=()=>copy($(k).value.trim(),n);$(k).addEventListener('input',()=>b.hidden=!$(k).value.trim());return()=>b.hidden=!$(k).value.trim()});
 
 // ---- 追加・編集 ----
-const FIELDS=['name','cat','cat2','uid','mail','pat','hint','url','since','left','memo'];
+$('todo').append(new Option('なし',''),...TODO.map(t=>new Option(todo(t),t)));
+const FIELDS=['name','cat','cat2','uid','mail','pat','hint','url','todo','since','left','memo'];
 const fail=(t,e)=>{$('err').textContent=t;$('err').hidden=!t;e?.focus()};
 // 開いたときの内容。後ろを押して閉じるときに、書きかけがないかを比べる
 let was='';const vals=()=>JSON.stringify([FIELDS.map(k=>$(k).value),pgval()]);
@@ -435,6 +442,7 @@ const kin=(x,y)=>!!x.uid&&!x.uid.includes('@')&&x.uid===y.uid||urls(x).some(u=>u
 const merge=(x,ys,name)=>{const pg=y=>y.pages?[...(y.url?[{name:y.name,url:y.url}]:[]),...y.pages]:[{name:y.name,url:y.url}];
   const o={...x,name,url:'',pages:[x,...ys].flatMap(pg)};
   for(const k of['cat2','uid','mail','pat','hint'])o[k]=x[k]||ys.find(y=>y[k])?.[k]||'';
+  o.todo=x.todo||ys.find(y=>y.todo)?.todo||'';
   o.since=x.since||ys.map(y=>y.since).sort().at(-1)||'';
   const N={uid:'ID',mail:'メール',pat:'パターン',hint:'ログイン方法'};
   const add=ys.map(y=>[...Object.keys(N).filter(k=>y[k]&&y[k]!==o[k]).map(k=>N[k]+':'+(y[k]===NP?'なし':y[k])),y.memo].filter(Boolean).join('\n')).map((t,i)=>t&&'【'+ys[i].name+'】'+t);
