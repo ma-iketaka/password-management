@@ -115,7 +115,7 @@ dialog p{margin:6px 0}
 /* 一覧の文字は、ほかの画面より一回り小さくする */
 #list .row{font-size:13px;min-height:40px;padding-block:4px}#list :is(.row small,.tag,.k2,.kc){font-size:10px}#list .go{font-size:12px;min-height:40px}
 /* 確認・予定の印。退会したものでも目立つよう、色を残す */
-.tags{display:grid;justify-items:end;gap:3px}.tag.chk{background:none;box-shadow:inset 0 0 0 1px var(--claret);color:var(--claret);font-weight:700}.tag.again{background:var(--teal);color:#fff;font-weight:700}
+.tags{display:grid;justify-items:end;gap:3px}.tag.chk{background:none;box-shadow:inset 0 0 0 1px var(--claret);color:var(--claret);font-weight:700}.tag.again{background:color-mix(in srgb,var(--teal) 22%,transparent);color:var(--ink);font-weight:700}
 /* 退会したもの。灰色にして取り消し線を引く */
 .off{--k:var(--gone)!important}.off :is(.row,.row small,.go){color:var(--gone)}.off :is(.row b,.pw){text-decoration:line-through}
 /* iPhoneの日付の欄は、中の文字が上に寄る。文字の行を欄と同じ高さにして、まん中に置く */
@@ -234,7 +234,7 @@ const PCOL={A:'#c81e1e',B:'#1d4ed8',C:'#15803d',D:'#ffc400',E:'#7e22ce'};
 const nopat=x=>!x.pat&&!off(x);
 const HINTS=['Bitwarden','Bitwarden(パスキーあり)','Bitwarden(パスキーのみ)','iPhoneの「パスワード」','パスキーのみ','Googleでログイン','Appleでログイン','LINEでログイン'];
 // 確認・予定の印。項目ができる前の登録は、最初だけメモの言葉から拾う
-const TODO=['要確認','再登録予定'],todo=t=>(t===TODO[0]?'❗':'')+t;
+const TODO=['要確認','再登録予定'],todo=t=>(t===TODO[0]?'❗':'🔄')+t;
 const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:2000};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 // iPhoneは16pxより小さい入力欄を押すと画面が拡大するので、それを止める(iPhoneでは指での拡大は今までどおりできる)
@@ -523,6 +523,9 @@ addEventListener('storage',e=>{if(e.key===KEY||e.key===null)load();if(e.key===LK
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(ready)draw();ask()}});
 $('inst').hidden=!phone||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 load();last();ask();
+// 2027-01に1回だけ: ログイン方法が空の登録に「再登録予定」を付ける。すでに印があるものと退会したものは変えない
+const ONE='daicho.once.todo';
+try{if(ready&&store&&!store.getItem(ONE)){const o=now(),t=x=>!x.hint&&!x.todo&&!off(x),n=o.filter(t).length;if(n)write(o.map(x=>t(x)?{...x,todo:TODO[1]}:x));store.setItem(ONE,'1');if(n)toast(n+'件を「再登録予定」にしました',[o,cats,cats2])}}catch{}
 navigator.storage?.persist?.().catch(()=>{});
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }
