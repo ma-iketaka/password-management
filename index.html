@@ -28,23 +28,24 @@ main{max-width:712px;margin:auto;padding:10px 16px}
 h2{margin:0;font-size:16px;font-weight:700}h2:focus{outline:none}
 small{font-size:13px;color:var(--sub)}
 .btn{min-height:44px;padding:6px 16px;border:0;border-radius:10px;background:var(--field);color:inherit;font:inherit;font-weight:500;cursor:pointer}
-.main{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
-.sm{min-height:40px;padding:4px 12px;font-size:14px;flex:none}
+.main{background:var(--btn);color:#fff;font-weight:700}
+.sm{min-height:36px;padding:4px 12px;font-size:13px;flex:none}
 .wide{width:100%;margin-top:10px}
 :focus-visible{outline:3px solid var(--claret);outline-offset:2px}
-label{display:block;font-weight:500;margin:10px 0 2px;font-size:14px}label small{font-weight:400}
+label{display:block;font-weight:500;margin:10px 0 2px;font-size:14px}
 input,select,textarea{display:block;width:100%;height:44px;padding:0 12px;font:inherit;color:inherit;background:var(--field);border:1px solid var(--sub);border-radius:6px;-webkit-appearance:none;appearance:none}
 textarea{height:64px;padding-block:8px;resize:vertical}
 .box{margin:0 0 12px;padding:10px 12px;background:var(--field);border-radius:6px;font-size:15px}.box ol{margin:4px 0 0;padding-inline-start:1.4em}.box p{margin:6px 0 0}
 .chips{display:flex;gap:6px;margin-top:6px;padding:3px 0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;height:40px;padding:0 13px;border:0;border-radius:10px;background:var(--field);color:inherit;font:inherit;font-size:14px;cursor:pointer}
-.chips [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.chips button{flex:none;height:36px;padding:0 10px;border:0;border-radius:10px;background:var(--field);color:inherit;font:inherit;font-size:13px;cursor:pointer}
+:is(.chips,.top) [aria-pressed=true]{background:var(--teal);color:#fff;font-weight:700}
 .chips :focus-visible{outline-offset:-3px}
 #list{list-style:none;margin:8px 0 0;padding:0}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:54px;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;line-height:1.3;text-align:start;cursor:pointer}
-.row span{overflow-wrap:anywhere}.row b,.row small{display:block}
-.tag{padding:2px 8px;border-radius:9px;font-size:12px;background:rgba(128,128,128,.16);white-space:nowrap}
+/* 一覧の1件。文字は、ほかの画面より一回り小さくする */
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;flex:1;width:100%;min-height:40px;padding:4px 0 4px 8px;border:0;background:none;color:inherit;font:inherit;font-size:13px;line-height:1.25;text-align:start;cursor:pointer}
+.row span{overflow-wrap:anywhere}.row b{font-weight:400}
+.tag{padding:2px 8px;border-radius:9px;font-size:10px;background:rgba(128,128,128,.16);white-space:nowrap}
 #none{padding:12px 0}
 #bk{margin-top:18px;padding-top:10px;border-top:1px solid var(--line)}#bk p{margin:4px 0 0;font-size:13px;color:var(--sub)}
 .hd{display:flex;align-items:center;gap:8px}.hd h2{margin-inline-end:auto}
@@ -60,19 +61,15 @@ dialog p{margin:6px 0}
 #toast{position:fixed;z-index:2;left:50%;translate:-50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 32px),440px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 8px 4px 16px;min-height:52px;border-radius:6px;background:var(--ink);color:var(--bg);border:0;margin:0;inset-block-start:auto;inset-inline-end:auto}
 #toast[popover]:not(:popover-open){display:none}
 #toast button{border:0;font-weight:700;flex:none}
-/* 一覧と、押して開く画面の文字は、マネーマネジメントの明細と同じ大きさ(14px、小さい字は11px)にそろえる */
-.row{font-size:14px;line-height:1.25;min-height:44px;padding:5px 0}.row small,.tag{font-size:11px}
-/* カテゴリの色(--k)。白い字を重ねても読める濃さの色だけを使う */
-.row b{font-weight:400}.row{padding-inline-start:8px}
 #list{overflow-anchor:none}#list:not(:empty){border-top:1px solid var(--line)}
-#flt{margin-top:4px}#flt button{height:36px;padding:0 10px;border:0;border-radius:10px;background:var(--field);font-size:13px}#flt [aria-pressed=true]{background:var(--teal)}
+#flt{margin-top:4px}
 #flt i{display:inline-block;width:9px;height:9px;margin-inline-end:5px;border-radius:3px;background:var(--k)}#flt [aria-pressed=true] i{box-shadow:0 0 0 1.5px #fff}
-.top{display:flex;gap:8px}.top{align-items:center;gap:4px}#q{height:36px;padding:0 12px;border:0;border-radius:10px;font-size:14px}.top .btn{background:none;flex:none;min-height:36px;min-width:46px;padding:0 9px;border:0;border-radius:10px;font-size:13px}.top [aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}
+.top{display:flex;align-items:center;gap:4px}#q{height:36px;padding:0 12px;border:0;border-radius:10px;font-size:14px}.top .btn{min-width:46px;padding:0 9px}.top .btn:not([aria-pressed=true]){background:none}
 /* 一覧の行。右のボタンでログインページを開く */
-#list li{display:flex;flex-wrap:wrap;align-items:center;border-inline-start:5px solid var(--k);border-bottom:1px solid var(--line)}#list .row{flex:1;border:0}
+#list li{display:flex;flex-wrap:wrap;align-items:center;border-inline-start:5px solid var(--k);border-bottom:1px solid var(--line)}
 /* 1つのIDで使うサービスのページ。行の下に1行ずつ並べ、右の「開く」でそのページを開く */
 .pgs{flex:0 0 100%;list-style:none;margin:0;padding:0 0 0 20px;font-size:12px}#list .pgs li{flex-wrap:nowrap;min-height:38px;border:0;border-top:1px dashed var(--line)}.pgs b{flex:1;min-width:0;font-weight:400;overflow-wrap:anywhere}.pgs .ico{flex:none}#list .pgs .go{min-height:38px}.off .pgs b{color:var(--gone)}
-.go{flex:none;display:grid;place-items:center;min-width:52px;min-height:44px;margin-inline-start:4px;color:var(--claret);font-size:13px;font-weight:700;text-underline-offset:3px}
+.go{flex:none;display:grid;place-items:center;min-width:52px;min-height:40px;margin-inline-start:4px;color:var(--claret);font-size:12px;font-weight:700;text-underline-offset:3px}
 /* 見出しと検索としぼりこみは、一覧を動かしても上に残す。--hは見出しの高さ(余白10+字20+余白9+線3) */
 :root{--h:calc(42px + env(safe-area-inset-top,0px))}header{position:sticky;top:0;z-index:1;height:var(--h)}h1{line-height:20px}
 #has{display:contents}#bar{position:sticky;z-index:1;top:var(--h);margin:-6px -16px 0;padding:6px 16px 4px;background:var(--bg)}
@@ -100,11 +97,11 @@ dialog p{margin:6px 0}
 /* まとめる相手を選ぶ画面 */
 .mh{margin:0 0 4px 12px!important;font-size:11px;color:var(--sub)}.mr{display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;align-items:center;min-height:46px;margin:0;padding:5px 12px;font-size:13px;font-weight:400;cursor:pointer}.mr+.mr{border-top:1px solid var(--line)}.mr input{-webkit-appearance:auto;appearance:auto;width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--teal)}.mr small{display:block;font-size:11px;color:var(--sub);overflow-wrap:anywhere}.mr .ng{color:var(--claret);font-weight:700}
 /* カテゴリの札(.kc)とカテゴリ2の札(.k2)。マネーマネジメントと同じく、カテゴリは四角い色付き、カテゴリ2は丸くてうすい色 */
-#list .row b{display:inline}.kc{display:inline-block;padding:0 5px;border-radius:4px;background:var(--k);color:var(--t,#fff);font-weight:500;line-height:1.35}.k2{display:inline-block;padding:0 6px;border-radius:9px;background:color-mix(in srgb,var(--k) 20%,transparent);color:inherit;font-size:11px;font-style:normal;font-weight:400;line-height:1.35}
+.kc{display:inline-block;padding:0 5px;border-radius:4px;background:var(--k);color:var(--t,#fff);font-size:10px;font-weight:500;line-height:1.35}.k2{display:inline-block;padding:0 6px;border-radius:9px;background:color-mix(in srgb,var(--k) 20%,transparent);color:inherit;font-size:10px;font-style:normal;font-weight:400;line-height:1.35}
 /* 詳細を出しているときの、一覧の中の項目 */
 .dt{display:grid;grid-template-columns:61px minmax(0,1fr);gap:0 8px;margin-top:2px;font-size:11px;line-height:1.4}.dt i{font-style:normal;font-size:10px;color:var(--sub);white-space:nowrap}.dt span{white-space:pre-wrap}.off .dt i{color:inherit}
 /* 名前の下の段。カテゴリ、カテゴリ2、パターン、ログイン方法の順に並べ、入りきらなければ次の行へ送る。IDとメールは詳細のときだけ出す。Bitwardenにあるものは、ログイン方法の前に鍵の印(.key) */
-#list .sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;margin-top:2px}.pw{color:var(--ink)}.off .pw{color:inherit}
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;margin-top:2px;font-size:10px}.pw{color:var(--ink)}.off .pw{color:inherit}
 .key{display:inline-block;margin-inline-end:4px;font-size:.85em}.off .key{filter:grayscale(1)}
 /* パスワードのパターンの札。カテゴリの四角い札と見分けるため、丸くする */
 .pt{display:inline-grid;place-items:center;flex:none;width:15px;height:15px;border-radius:50%;background:var(--k);color:var(--t);font-size:10px;font-weight:700;line-height:1}#pk{padding-inline-end:12px}:is(#flt,#pl,#pk) .pt{width:20px;height:20px;font-size:12px}#flt .pt{margin-inline-end:5px}#flt [aria-pressed=true] .pt{box-shadow:0 0 0 1.5px #fff}
@@ -112,8 +109,6 @@ dialog p{margin:6px 0}
 .ph{display:inline-flex;align-items:center;gap:4px;min-width:0;max-width:100%;padding-inline-end:7px;border-radius:8px;background:color-mix(in srgb,var(--k) 16%,transparent);font-size:10px;line-height:1.35}.ph>:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.off .ph{background:none;box-shadow:inset 0 0 0 1px;color:var(--gone)}.off .ph .pt{box-shadow:none}
 /* サイトのアイコン。取れるまでと、取れないサイトは頭文字を出す */
 .ico{display:inline-grid;place-items:center;width:16px;height:16px;margin-inline-end:5px;border-radius:4px;overflow:hidden;vertical-align:top;background:rgba(128,128,128,.22);color:var(--sub);font-size:10px;line-height:1}.ico img{display:block;width:16px;height:16px;object-fit:contain;background:#fff}.ico .wait{position:absolute;opacity:0}.off .ico{filter:grayscale(1);opacity:.6}
-/* 一覧の文字は、ほかの画面より一回り小さくする */
-#list .row{font-size:13px;min-height:40px;padding-block:4px}#list :is(.row small,.tag,.k2,.kc){font-size:10px}#list .go{font-size:12px;min-height:40px}
 /* 確認・予定の印。退会したものでも目立つよう、色を残す */
 .tags{display:grid;justify-items:end;gap:3px}.tag.chk{background:none;box-shadow:inset 0 0 0 1px var(--claret);color:var(--claret);font-weight:700}.tag.again{background:color-mix(in srgb,var(--teal) 22%,transparent);color:var(--ink);font-weight:700}
 /* 退会したもの。灰色にして取り消し線を引く */
@@ -123,13 +118,13 @@ dialog p{margin:6px 0}
 input::-webkit-date-and-time-value{margin:0;height:42px;line-height:42px;text-align:start}
 .off :is(.k2,.kc,.pt){background:none;color:var(--gone);box-shadow:inset 0 0 0 1px}
 /* ボタンは枠を付けず、薄い背景だけにする。カードの上では、地の色を背景にして見分ける */
-:is(#bk,#cte) .btn{min-height:36px;font-size:13px}#cte .btn{padding-inline:10px}.fr .chips button:not([aria-pressed=true]){background:var(--bg)}:is(#del,#cdel,#mgo,#toast .btn){background:none}/* カテゴリの編集。マネーマネジメントと同じ作り */
+#cte .btn{padding-inline:10px}.fr .chips button:not([aria-pressed=true]){background:var(--bg)}:is(#del,#cdel,#mgo,#toast .btn){background:none}/* カテゴリの編集。マネーマネジメントと同じ作り */
 #cte{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin:12px 0 0}
 #glist{list-style:none;margin:0;padding:0}#glist li{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;border:0}#glist li+li{border-top:1px solid var(--line)}
 #glist button{min-height:42px;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}#glist :focus-visible{outline-offset:-3px;border-radius:8px}#glist [data-m]{color:var(--sub)}#glist button:disabled{opacity:.25}
 #glist .g{display:flex;align-items:center;gap:10px;padding:4px 0 4px 12px;text-align:start;overflow-wrap:anywhere}#glist .g span{flex:1}#glist .g small{flex:none;font-size:11px}#glist .g i{flex:none;width:16px;height:16px;border-radius:4px;background:var(--k)}
 .sheet:has(>.fl){padding-bottom:0}.fl{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}.fl .fab{position:relative;inset:auto;pointer-events:auto}
-.cs{padding:10px 12px}:is(#csl,#cinl){font-size:12px;color:var(--sub)}#cin{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0 0;padding:0}#cin button{display:flex;align-items:center;gap:6px;min-height:34px;padding:3px 9px;border:0;border-radius:8px;background:var(--bg);color:inherit;font:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer}#cin :is(.kc,.k2){flex:none;font-size:10px}#cin .k2{color:var(--sub)}#cin .off .k2{color:inherit}#cin .off{color:var(--gone)}#cin .off button>:first-child{text-decoration:line-through}#csw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}#csw button{height:36px;border:2px solid transparent;border-radius:6px;background:var(--k) content-box;padding:3px;cursor:pointer}#csw [aria-pressed=true]{border-color:var(--ink)}.cs+.fr{border-top:1px solid var(--line)}#ccol{padding:8px 12px 8px 10px}
+.cs{padding:10px 12px}:is(#csl,#cinl){font-size:12px;color:var(--sub)}#cin{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0 0;padding:0}#cin button{display:flex;align-items:center;gap:6px;min-height:34px;padding:3px 9px;border:0;border-radius:8px;background:var(--bg);color:inherit;font:inherit;text-align:start;overflow-wrap:anywhere;cursor:pointer}#cin :is(.kc,.k2){flex:none}#cin .k2{color:var(--sub)}#cin .off .k2{color:inherit}#cin .off{color:var(--gone)}#cin .off button>:first-child{text-decoration:line-through}#csw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px}#csw button{height:36px;border:2px solid transparent;border-radius:6px;background:var(--k) content-box;padding:3px;cursor:pointer}#csw [aria-pressed=true]{border-color:var(--ink)}.cs+.fr{border-top:1px solid var(--line)}#ccol{padding:8px 12px 8px 10px}
 </style></head><body>
 <header><h1>パスワード管理台帳</h1></header>
 <main>
@@ -158,7 +153,7 @@ input::-webkit-date-and-time-value{margin:0;height:42px;line-height:42px;text-al
 <div class="fr"><label for="hint">ログイン方法</label><input id="hint" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hn"><span id="hk" role="status"></span><div class="chips" id="hs" role="group" aria-label="ログイン方法の候補"></div></div>
 </div>
 <p class="note" id="hn">パターンは記号だけを残します。パスワードそのものは書かないでください。「Bitwarden」を選ぶと、一覧にも🔑が付きます。</p>
-<div class="card" id="pgb"><div id="pgl" role="group" aria-label="このIDで使うサービス"></div><button class="pga" type="button" id="pga">＋ 同じIDで使うサービスのページを追加</button></div>
+<div class="card"><div id="pgl" role="group" aria-label="このIDで使うサービス"></div><button class="pga" type="button" id="pga">＋ 同じIDで使うサービスのページを追加</button></div>
 <div class="card">
 <div class="fr"><label for="todo">確認・予定</label><select id="todo"></select></div>
 <div class="fr"><label for="since">更新日</label><input id="since" type="date"></div>
@@ -225,15 +220,13 @@ const ptag=t=>{const e=el('span','pt',t);e.style.setProperty('--k',PCOL[t]);e.st
 // 一覧では、丸の右にヒントも出す
 const phint=t=>{const p=ptag(t);if(!pats[t])return p;const e=el('span','ph');e.style.setProperty('--k',PCOL[t]);e.append(p,el('span','',pats[t]));return e};
 const tag2=t=>{const e=el('i','k2',t);e.style.setProperty('--k',cats2?.find(c=>c.name===t)?.color||col2(t));return e};
-// 前にあった「2段階認証」の項目。入っていたものは、読み込むときにメモの最後へ移す
-const TFA={none:'なし',sms:'SMS・電話',mail:'メール',app:'認証アプリ',key:'パスキー',other:'その他の方法'};
-// パスワードのパターン。記号だけを残し、中身は書かない。前に1〜3で付けたものは、A〜Cに置きかえる
+// パスワードのパターン。記号だけを残し、中身は書かない
 // NP は「どのパターンでもない」と決めたもの。空欄(まだ決めていない)とは分ける
-const NP='-',PATS=['A','B','C','D','E'],pt=t=>({1:'A',2:'B',3:'C'})[t]||(t===NP||PATS.includes(t)?t:''),ptn=t=>t===NP?'パターンなし':t;
+const NP='-',PATS=['A','B','C','D','E'],ptn=t=>t===NP?'パターンなし':t;
 const PCOL={A:'#c81e1e',B:'#1d4ed8',C:'#15803d',D:'#ffc400',E:'#7e22ce'};
 const nopat=x=>!x.pat&&!off(x);
 const HINTS=['Bitwarden','Bitwarden(パスキーあり)','Bitwarden(パスキーのみ)','iPhoneの「パスワード」','パスキーのみ','Googleでログイン','Appleでログイン','LINEでログイン'];
-// 確認・予定の印。項目ができる前の登録は、最初だけメモの言葉から拾う
+// 確認・予定の印
 const TODO=['要確認','再登録予定'],todo=t=>(t===TODO[0]?'❗':'🔄')+t;
 const LIM={name:60,cat2:20,uid:200,mail:200,hint:200,memo:2000};
 const phone=/iPhone|iPad|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
@@ -261,12 +254,10 @@ const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return'
 const pgclean=a=>(Array.isArray(a)?a:[]).map(p=>{const url=typeof p?.url==='string'?link(p.url)||'':'';return{name:(typeof p?.name==='string'?p.name.trim().slice(0,LIM.name):'')||host(url),url}}).filter(p=>p.name).slice(0,40);
 // 1件ずつ確かめ、決まった項目だけを取り出す。使えないものは null
 const clean=x=>{if(!x||typeof x!=='object')return null;
-  // 前にメモへ「種類:○○」と書いて取り込んだものは、カテゴリ2へ移す
-  if(x.cat2===undefined&&typeof x.memo==='string'){const m=x.memo.match(/^種類:([^\n。]{1,20})(?:。|\n|$)/);if(m)x={...x,cat2:m[1],memo:x.memo.slice(m[0].length)}}
   const o={id:/^[\w-]{1,60}$/.test(x.id)?x.id:id()};
   for(const k in LIM)o[k]=typeof x[k]==='string'?x[k].trim().slice(0,LIM[k]):'';
   if(!o.name)return null;
-  o.cat=nm(x.cat)||'その他';o.cat2=nm(x.cat2);o.pat=pt(x.pat);if(Object.hasOwn(TFA,x.tfa))o.memo+=(o.memo?'\n':'')+'2段階認証:'+TFA[x.tfa];o.url=typeof x.url==='string'?link(x.url)||'':'';o.since=day(x.since);o.left=day(x.left);o.todo=x.todo===undefined?TODO.findLast(t=>o.memo.includes(t))||'':TODO.includes(x.todo)?x.todo:'';const g=pgclean(x.pages);if(g.length)o.pages=g;return o};
+  o.cat=nm(x.cat)||'その他';o.cat2=nm(x.cat2);o.pat=[...PATS,NP].includes(x.pat)?x.pat:'';o.url=typeof x.url==='string'?link(x.url)||'':'';o.since=day(x.since);o.left=day(x.left);o.todo=TODO.includes(x.todo)?x.todo:'';const g=pgclean(x.pages);if(g.length)o.pages=g;return o};
 const read=()=>{const t=store.getItem(KEY);if(!t){cats=DEF;cats2=null;pats={};return[]}const d=JSON.parse(t),v=d.items.map(clean);if(v.includes(null))throw Error('data');cats=fit(v,cclean(d.cats)||DEF);cats2=cclean(d.cats2);pats=pclean(d.pats);return v};
 // 別の画面で変えた分を消さないよう、書く直前に読み直す(カテゴリも一緒に最新になる)
 const now=()=>store?read():items;
@@ -354,9 +345,9 @@ const pgval=()=>[...$('pgl').children].map(d=>{const[a,b]=d.querySelectorAll('in
 const pgrow=p=>{const d=el('div','fr pg'),a=el('input'),b=el('input'),c=el('button','px','×');a.maxLength=LIM.name;a.placeholder='サービス名';a.setAttribute('aria-label','サービス名');b.type='url';b.inputMode='url';b.maxLength=2000;b.placeholder='https://';b.setAttribute('aria-label','ページのURL');b.autocapitalize='off';a.autocomplete=b.autocomplete='off';a.value=p?.name||'';b.value=p?.url||'';
   c.type='button';c.setAttribute('aria-label','このページを外す');c.onclick=()=>{d.remove();$('pga').focus()};d.append(a,b,c);$('pgl').append(d);return a};
 $('pga').onclick=()=>pgrow().focus();
-// 一覧で鍵の印が付く内容のときは、入力欄の右にも🔑を出す
 // 選んだパターンの色の丸を、欄の右に出す
 const pkey=()=>{const t=$('pat').value;$('pk').replaceChildren(...PCOL[t]?[ptag(t)]:[])};$('pat').onchange=pkey;
+// 一覧で鍵の印が付く内容のときは、入力欄の右にも🔑を出す
 const hkey=()=>{$('hk').replaceChildren(...bw({hint:$('hint').value})?[key()]:[])};$('hint').oninput=hkey;
 const form=x=>{edit=x?.id||null;fail('');$('pat').replaceChildren(new Option('未設定',''),...PATS.map(t=>new Option(t+(pats[t]?'('+pats[t]+')':''),t)),new Option('パターンなし',NP));$('cat').replaceChildren(...cats.map(c=>new Option(c.name,c.name)));$('dt').textContent=x?'アカウントを編集':'アカウントを追加';
   for(const k of FIELDS)$(k).value=x?x[k]:k==='cat'?(cats.some(c=>c.name===filt)?filt:cats[0].name):'';
@@ -491,21 +482,6 @@ const ierr=t=>{$('ierr').textContent=t;$('ierr').hidden=!t};
 $('imp').onclick=()=>{if(!ready)return toast('保存データを読み込めないため、今は使えません');$('file').value='';ierr('');$('i1').hidden=false;$('i2').hidden=true;open('idlg','it')};
 $('icl').onclick=()=>$('idlg').close();
 const check=t=>{let v;try{v=JSON.parse(t.replace(/^\uFEFF/,''))}catch{}
-  $('iadd').textContent='今の登録に追加する';gcats=gcats2=null;gpats={};
-  // カテゴリ2だけをまとめて付けるファイル。空欄のものにだけ入れ、ほかの内容は変えない
-  if(v?.app==='daicho'&&v.cat2&&typeof v.cat2==='object'){
-    got=now().filter(x=>!x.cat2&&Object.hasOwn(v.cat2,x.id)).map(x=>clean({...x,cat2:v.cat2[x.id]})).filter(x=>x.cat2);
-    if(!got.length)return ierr('カテゴリ2を付ける登録がありませんでした。');
-    $('isum').textContent=got.length+'件に、カテゴリ2を付けます。ほかの内容は変わりません。';$('ilist').replaceChildren(...got.map(g=>el('li','',g.name+' → '+g.cat2)));
-    $('iadd').textContent='カテゴリ2を付ける';$('irep').hidden=true;$('i1').hidden=true;$('i2').hidden=false;return}
-  // ログイン方法だけを書きかえるファイル。addには、まだ台帳にないものを入れられる
-  if(v?.app==='daicho'&&v.hint&&typeof v.hint==='object'){const o=now();
-    const ch=o.filter(x=>Object.hasOwn(v.hint,x.id)).map(x=>[x,clean({...x,hint:v.hint[x.id]})]).filter(([x,y])=>y.hint&&y.hint!==x.hint);
-    const ad=(Array.isArray(v.add)?v.add:[]).map(clean).filter(x=>x&&!o.some(y=>y.id===x.id));
-    got=[...ch.map(c=>c[1]),...ad];if(!got.length)return ierr('書きかえるものがありませんでした。');
-    $('isum').textContent=[ch.length&&ch.length+'件のログイン方法を書きかえます。ほかの内容は変わりません。',ad.length&&ad.length+'件を新しく追加します。'].filter(Boolean).join('');
-    $('ilist').replaceChildren(...ch.map(([x,y])=>el('li','',x.name+' → '+y.hint+(x.hint?'(今は「'+x.hint+'」)':''))),...ad.map(x=>el('li','','新しく追加:'+x.name)));
-    $('iadd').textContent='反映する';$('irep').hidden=true;$('i1').hidden=true;$('i2').hidden=false;return}
   if(v?.app!=='daicho'||!Array.isArray(v.items))return ierr('このアプリのデータではないようです。書き出したファイルを選んでください。');
   const m=new Map;for(const x of v.items){const c=clean(x);if(c){if(m.has(c.id))c.id=id();m.set(c.id,c)}}
   gcats=cclean(v.cats);gcats2=cclean(v.cats2);gpats=pclean(v.pats);got=[...m.values()];if(!got.length)return ierr('読み込める登録がありませんでした。');
@@ -515,7 +491,7 @@ const check=t=>{let v;try{v=JSON.parse(t.replace(/^\uFEFF/,''))}catch{}
 $('file').onchange=async()=>{const f=$('file').files[0];ierr('');if(!f)return;if(f.size>5e6)return ierr('ファイルが大きすぎます。');try{check(await f.text())}catch{ierr('ファイルを開けませんでした。')}};
 // カテゴリは、入れ替えるときと、まだ登録がないときは、ファイルのものに合わせる
 const take=rep=>{try{const o=now(),c=cats,d=cats2,h=pats,s=new Set(got.map(g=>g.id)),n=rep?got:[...o.filter(x=>!s.has(x.id)),...got];const l=gcats2&&list2(o);
-  write(n,fit(n,rep?gcats||DEF:!o.length&&gcats||c,gcats),rep||!o.length&&gcats2?gcats2:l?[...l,...gcats2.filter(y=>!l.some(z=>z.name===y.name)&&n.some(x=>x.cat2===y.name))]:d,rep?gpats:{...gpats,...h});$('idlg').close();toast(got.length+({'カテゴリ2を付ける':'件にカテゴリ2を付けました','反映する':'件を反映しました'}[$('iadd').textContent]||'件を読み込みました'),[o,c,d,h])}catch{ierr('この端末に保存できませんでした。')}};
+  write(n,fit(n,rep?gcats||DEF:!o.length&&gcats||c,gcats),rep||!o.length&&gcats2?gcats2:l?[...l,...gcats2.filter(y=>!l.some(z=>z.name===y.name)&&n.some(x=>x.cat2===y.name))]:d,rep?gpats:{...gpats,...h});$('idlg').close();toast(got.length+'件を読み込みました',[o,c,d,h])}catch{ierr('この端末に保存できませんでした。')}};
 $('iadd').onclick=()=>take(false);$('irep').onclick=()=>take(true);
 
 // ---- はじめ ----
@@ -523,9 +499,6 @@ addEventListener('storage',e=>{if(e.key===KEY||e.key===null)load();if(e.key===LK
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(ready)draw();ask()}});
 $('inst').hidden=!phone||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 load();last();ask();
-// 2027-01に1回だけ: ログイン方法が空の登録に「再登録予定」を付ける。すでに印があるものと退会したものは変えない
-const ONE='daicho.once.todo';
-try{if(ready&&store&&!store.getItem(ONE)){const o=now(),t=x=>!x.hint&&!x.todo&&!off(x),n=o.filter(t).length;if(n)write(o.map(x=>t(x)?{...x,todo:TODO[1]}:x));store.setItem(ONE,'1');if(n)toast(n+'件を「再登録予定」にしました',[o,cats,cats2])}}catch{}
 navigator.storage?.persist?.().catch(()=>{});
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
 }
